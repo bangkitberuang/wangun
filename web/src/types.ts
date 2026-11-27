@@ -91,10 +91,9 @@ export interface LoginPresetItem {
   heroBadge: string;
   heroTitle: string;
   heroSubtitle: string;
-  illustrationType: 'gedung-sate-asn' | 'landmark-jabar';
-  showMegamendung: boolean;
-  showTriColorBar: boolean;
-  showBerakhlak: boolean;
+  layoutVariant: 'split-card' | 'centered-card';
+  showBatikPattern: boolean;
+  showTopAccentBar: boolean;
 }
 
 export type BlockType =
@@ -137,10 +136,10 @@ export interface AuthSchemaConfig {
   heroBadge: string;
   heroTitle: string;
   heroSubtitle: string;
-  illustrationType: 'gedung-sate-asn' | 'landmark-jabar';
-  showMegamendung: boolean;
-  showTriColorBar: boolean;
-  showBerakhlak: boolean;
+  layoutVariant: 'split-card' | 'centered-card';
+  visualType: 'architectural-vector' | 'landmark-photo' | 'minimal-typography';
+  showBatikPattern: boolean;
+  showTopAccentBar: boolean;
 }
 
 export interface BlueprintPayload {

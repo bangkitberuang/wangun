@@ -71,17 +71,17 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
 :root {
   --color-primary: ${p.primary || '#1D63DC'};
   --color-on-primary: ${p.onPrimary || '#FFFFFF'};
-  --color-secondary: ${p.secondary || '#059669'};
+  --color-secondary: ${p.secondary || '#0D9488'};
   --color-on-secondary: ${p.onSecondary || '#FFFFFF'};
-  --color-accent: ${p.accent || '#F59E0B'};
+  --color-accent: ${p.accent || '#EAB308'};
   --color-on-accent: ${p.onAccent || '#0F172A'};
-  --color-background: ${p.background || '#F4F9FB'};
+  --color-background: ${p.background || '#F4F7FA'};
   --color-foreground: ${p.foreground || '#0F172A'};
   --color-card: ${p.card || '#FFFFFF'};
   --color-card-foreground: ${p.cardForeground || '#0F172A'};
-  --color-muted: ${p.muted || '#E8F6F8'};
+  --color-muted: ${p.muted || '#EAF5F6'};
   --color-muted-foreground: ${p.mutedForeground || '#475569'};
-  --color-border: ${p.border || '#DCE6F2'};
+  --color-border: ${p.border || '#E2E8F0'};
   --color-destructive: ${p.destructive || '#DC2626'};
   --color-ring: ${p.ring || p.primary || '#1D63DC'};
 
@@ -89,9 +89,8 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
   --font-body: '${t.bodyFont || 'Inter'}', sans-serif;
 
   --radius-card: ${s.borderRadius ?? 16}px;
-  --radius-control: ${Math.max(6, Math.round((s.borderRadius ?? 16) * 0.65))}px;
-  --glass-blur: ${s.glassBlur ?? 14}px;
-  --glass-opacity: ${((s.glassOpacity ?? 88) / 100).toFixed(2)};
+  --radius-control: ${Math.max(6, Math.round((s.borderRadius ?? 16) * 0.6))}px;
+  --glass-blur: ${s.glassBlur ?? 12}px;
   --content-density: ${s.density || 'comfortable'};
 }
 `;
@@ -107,110 +106,87 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
     const libs = Array.isArray(bp.selectedLibraries) ? bp.selectedLibraries : [];
 
     const authMethodLabels = {
-      nip_password: 'Username / NIP + Kata Sandi Instansi',
-      sso_smart_jabar: 'SSO Terpadu Pemprov Jabar (Login dengan Smart Jabar)',
-      sso_authelia: 'SSO Internal Bangkit.io (Authelia ForwardAuth)',
+      credentials: 'Username / Email + Kata Sandi',
+      sso_primary: 'Single Sign-On Terpadu (OIDC / SAML / Portal SSO)',
       oauth_google: 'OAuth 2.0 Google Sign-In',
       oauth_github: 'OAuth 2.0 GitHub Sign-In',
-      totp_6digit: 'Two-Factor Authenticator (6-Digit TOTP / Google Authenticator)',
-      whatsapp_otp: 'WhatsApp OTP 6-Digit (RAKA Gateway)',
-      magic_link: 'Email Magic Link Passwordless',
-      email_password: 'Email & Password Standar + Rate Limit',
-      modular_deferred: 'Modular Auth Adapter (Ditentukan Kemudian / Pluggable Provider)'
+      totp_6digit: 'Two-Factor Authenticator (6-Digit TOTP)',
+      otp_channel: 'Kode OTP Sekali Pakai (WhatsApp / Email Magic Link)',
+      modular_deferred: 'Modular Auth Adapter (Provider Ditentukan Kemudian)'
     };
 
     const enabledBlocks = blocks.filter((b) => b.enabled !== false);
 
     return `# MASTER DESIGN CONTRACT — ${bp.projectName || bp.targetProject}
 
-> **DOKUMEN KONTRAK DESAIN WAJIB (Dihasilkan oleh WANGUN — NALAR UI Studio)**
-> Setiap AI Agent (\`Antigravity\`, \`Claude Code\`, \`Codex\`, \`Gemini CLI\`) yang membangun atau memodifikasi proyek ini **WAJIB** mematuhi seluruh spesifikasi warna, tipografi, bentuk komponen, skema login, dan susunan blok WYSIWYG di bawah ini tanpa improvisasi liar.
+> **Kontrak Desain WANGUN**
+> Seluruh spesifikasi warna, tipografi, bentuk komponen, skema login, dan susunan blok WYSIWYG di bawah ini mengikat implementasi UI aplikasi.
 
-- **Target Direktori Proyek:** \`/workspace/${bp.targetProject}\`
+- **Direktori Proyek:** \`/workspace/${bp.targetProject}\`
 - **Nama Aplikasi:** **${bp.projectName || bp.targetProject}**
-- **Subjudul / Deskripsi:** ${bp.projectSubtitle || 'Aplikasi Ekosistem NALAR & Bangkit Beruang'}
-- **Technology Stack Utama:** \`${bp.stack || 'react'}\`
-- **Mode Tema Default:** \`${s.themeMode || 'light'}\` (Mendukung Light & Dark Mode)
+- **Deskripsi:** ${bp.projectSubtitle || '-'}
+- **Technology Stack:** \`${bp.stack || 'react'}\`
+- **Tema Default:** \`${s.themeMode || 'light'}\`
 
 ---
 
-## 1. Pustaka Standar NALAR yang Dipilih (${libs.length} dari 17 Pustaka Resmi)
-${libs.length > 0 ? libs.map((id) => `- \`${id}\``).join('\n') : '- `lucide-icons`\n- `radix-ui`\n- `react-bits`'}
+## 1. Pustaka UI yang Digunakan (${libs.length} Pustaka)
+${libs.length > 0 ? libs.map((id) => `- \`${id}\``).join('\n') : '- `lucide-icons`\n- `radix-ui`'}
 
 ---
 
-## 2. Karakter Gaya Visual & Dimensi Bentuk (Shape & Surface)
-- **Gaya UI Utama:** **${st.name || 'Liquid Glass & Clean Enterprise'}** (\`${st.id || 'liquid-glass'}\`)
-- **Kata Kunci Gaya:** ${st.keywords || 'Clean, layered translucent surfaces, crisp typography, purposeful hierarchy'}
-- **Kelengkungan Sudut Kartu (\`--radius-card\`):** \`${s.borderRadius ?? 16}px\`
-- **Kelengkungan Tombol/Input (\`--radius-control\`):** \`${Math.max(6, Math.round((s.borderRadius ?? 16) * 0.65))}px\`
-- **Efek Translusen / Liquid Glass Blur:** \`backdrop-filter: blur(${s.glassBlur ?? 14}px)\` dengan opasitas permukaan \`${s.glassOpacity ?? 88}%\`
-- **Kepadatan Informasi (Content Density):** \`${s.density || 'comfortable'}\`
-- **Ornamen Khas Jawa Barat:**
-  - Motif Latar Megamendung Halus: **${auth.showMegamendung ? 'AKTIF (Wajib ditampilkan halus di latar halaman/auth)' : 'Nonaktif'}**
-  - Garis Aksen Atas 3 Warna Jabar (Biru \`#0284C7\` – Kuning \`#F59E0B\` – Hijau \`#059669\`): **${auth.showTriColorBar ? 'AKTIF' : 'Nonaktif'}**
-  - Landmark Jawa Barat Pilihan: \`${bp.selectedLandmark || '20-jabar-gedung-sate-depan-siang.jpg'}\`
+## 2. Karakter Gaya & Dimensi Bentuk
+- **Gaya UI:** **${st.name || 'Clean Architectural UI'}** (\`${st.id || 'clean-ui'}\`)
+- **Radius Kartu (\`--radius-card\`):** \`${s.borderRadius ?? 16}px\`
+- **Radius Kontrol/Input (\`--radius-control\`):** \`${Math.max(6, Math.round((s.borderRadius ?? 16) * 0.6))}px\`
+- **Backdrop Blur (\`--glass-blur\`):** \`${s.glassBlur ?? 12}px\`
+- **Kepadatan Layout:** \`${s.density || 'comfortable'}\`
 
 ---
 
-## 3. Palet Warna Terkunci (\`${p.productType || 'Custom Palette'}\`)
-| Peran Token | Kode Hex | Variabel CSS |
+## 3. Token Warna (\`${p.productType || 'Custom'}\`)
+| Peran Token | Hex | Variabel CSS |
 | :--- | :--- | :--- |
-| **Primary (Tombol & Aksi Utama)** | \`${p.primary || '#1D63DC'}\` | \`var(--color-primary)\` |
-| **On Primary (Teks di atas Primary)** | \`${p.onPrimary || '#FFFFFF'}\` | \`var(--color-on-primary)\` |
-| **Secondary (Aksen Pendukung)** | \`${p.secondary || '#059669'}\` | \`var(--color-secondary)\` |
-| **Accent (Sorotan / Badge)** | \`${p.accent || '#F59E0B'}\` | \`var(--color-accent)\` |
-| **Background (Latar Halaman)** | \`${p.background || '#F4F9FB'}\` | \`var(--color-background)\` |
-| **Foreground (Teks Utama)** | \`${p.foreground || '#0F172A'}\` | \`var(--color-foreground)\` |
-| **Card Surface (Permukaan Kartu)** | \`${p.card || '#FFFFFF'}\` | \`var(--color-card)\` |
-| **Muted Surface (Panel Kiri / Sekunder)** | \`${p.muted || '#E8F6F8'}\` | \`var(--color-muted)\` |
-| **Border (Garis Tepi)** | \`${p.border || '#DCE6F2'}\` | \`var(--color-border)\` |
-| **Destructive (Bahaya / Hapus)** | \`${p.destructive || '#DC2626'}\` | \`var(--color-destructive)\` |
+| **Primary** | \`${p.primary || '#1D63DC'}\` | \`var(--color-primary)\` |
+| **Secondary** | \`${p.secondary || '#0D9488'}\` | \`var(--color-secondary)\` |
+| **Accent** | \`${p.accent || '#EAB308'}\` | \`var(--color-accent)\` |
+| **Background** | \`${p.background || '#F4F7FA'}\` | \`var(--color-background)\` |
+| **Foreground** | \`${p.foreground || '#0F172A'}\` | \`var(--color-foreground)\` |
+| **Card Surface** | \`${p.card || '#FFFFFF'}\` | \`var(--color-card)\` |
+| **Muted Surface** | \`${p.muted || '#EAF5F6'}\` | \`var(--color-muted)\` |
+| **Border** | \`${p.border || '#E2E8F0'}\` | \`var(--color-border)\` |
 
 ---
 
-## 4. Tipografi (\`${t.name || 'Modern Professional'}\`)
+## 4. Tipografi (\`${t.name || 'Modern Sans'}\`)
 - **Heading Font:** \`${t.headingFont || 'Plus Jakarta Sans'}\`
 - **Body Font:** \`${t.bodyFont || 'Inter'}\`
-- **Google Fonts URL:** \`${t.googleFontsUrl || 'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap'}\`
 
 ---
 
-## 5. Kontrak Skema Login & Autentikasi (Auth Gate Blueprint)
-- **Kategori Akses:** **${auth.scope === 'internal' ? 'INTERNAL (Wajib SSO Terpadu)' : 'UMUM / PUBLIK (Fleksibel / Modular)'}**
-- **Preset Skema Login:** **${auth.presetName || 'Jabar Smart ASN — Split Card SSO'}** (\`${auth.presetId || 'jabar-smart-asn-sso'}\`)
-- **Sapaan Login:** \`${auth.greetingTitle || 'Wilujeng Sumping!'}\` — *"${auth.greetingSubtitle || 'Silakan masuk untuk mengakses akun Anda'}"*
-- **Panel Hero Kiri:**
-  - Badge Instansi: \`${auth.heroBadge || 'Pemerintah Provinsi Jawa Barat'}\`
-  - Judul Sistem: \`${auth.heroTitle || bp.projectName || 'Sistem Informasi Manajemen ASN'}\`
-  - Subjudul Sistem: \`${auth.heroSubtitle || bp.projectSubtitle || 'Satu akun terintegrasi untuk kemudahan layanan.'}\`
-  - Ilustrasi Utama: \`${auth.illustrationType === 'gedung-sate-asn' ? 'Ilustrasi Gedung Sate & ASN (/assets/gedung-sate-asn.png)' : `Landmark Jabar (${bp.selectedLandmark || '20-jabar-gedung-sate-depan-siang.jpg'})`}\`
-- **Metode Autentikasi yang Diaktifkan:**
-${(auth.authMethods || ['nip_password', 'sso_smart_jabar']).map((m) => `  - [x] **${authMethodLabels[m] || m}** (\`${m}\`)`).join('\n')}
-- **Label Tombol SSO / Provider Sekunder:** \`${auth.ssoProviderName || 'Login dengan Smart Jabar'}\`
-${
-  auth.scope === 'public' && (auth.authMethods || []).includes('modular_deferred')
-    ? `- **Instruksi Arsitektur Modular (Ditentukan Kemudian):** Buat lapisan \`AuthAdapter\` (\`verifyLogin\`, \`initiateOAuth\`, \`verifyTotp\`) yang terpisah dari komponen UI sehingga provider autentikasi final dapat diaktifkan lewat variabel environment (\`.env\`) tanpa mengubah struktur halaman.`
-    : ''
-}
+## 5. Skema Login & Autentikasi
+- **Kategori Akses:** **${auth.scope === 'internal' ? 'Internal (Wajib SSO)' : 'Umum / Publik'}**
+- **Tata Letak Login:** \`${auth.layoutVariant || 'split-card'}\` (${auth.presetName || 'Custom Auth'})
+- **Judul Sapaan:** \`${auth.greetingTitle || 'Selamat Datang'}\` — *"${auth.greetingSubtitle || 'Silakan masuk untuk melanjutkan'}"*
+- **Judul Panel Informasi:** \`${auth.heroTitle || bp.projectName}\`
+- **Metode Login Aktif:**
+${(auth.authMethods || ['credentials', 'sso_primary']).map((m) => `  - [x] **${authMethodLabels[m] || m}** (\`${m}\`)`).join('\n')}
+- **Label Tombol SSO / Provider:** \`${auth.ssoProviderName || 'Masuk dengan SSO Terpadu'}\`
 
 ---
 
-## 6. Susunan Blok Tata Letak WYSIWYG (Urutan & Komposisi Halaman)
-Berikut urutan blok komponen yang telah disusun secara WYSIWYG oleh pengguna dan **wajib** diimplementasikan sesuai urutan & lebar kolomnya (Grid 12 Kolom):
-
+## 6. Struktur Tata Letak WYSIWYG (Grid 12 Kolom)
 ${enabledBlocks
   .map(
     (b, idx) =>
-      `${idx + 1}. **[${b.type.toUpperCase()}] ${b.title}** — Lebar: \`${b.colSpan || 12}/12 kolom\` · Varian: \`${b.variant || 'default'}\`
-   - Deskripsi/Konten: ${b.subtitle || b.description || '-'}`
+      `${idx + 1}. **[${b.type.toUpperCase()}] ${b.title}** (\`${b.colSpan || 12}/12 kolom\`) — ${b.subtitle || '-'}`
   )
   .join('\n')}
 
 ---
 
-## 7. Standar Wajib Footer & Identitas Ekosistem
-- Setiap layar (termasuk halaman Login dan Dashboard utama) **WAJIB** menampilkan footer bawah dengan versi aplikasi, atribusi instansi/proyek, serta pill badge **\`[BANGKIT] Beruang Ecosystem\`** sesuai \`SOP-03\` dan \`/workspace/galur/src/components/common/EcosystemFooter.tsx\`.
+## 7. Standar Footer Ekosistem
+- Menyertakan footer aplikasi dengan versi dan badge **\`[BANGKIT] Beruang Ecosystem\`**.
 `;
   }
 
@@ -239,16 +215,15 @@ ${enabledBlocks
     fs.writeFileSync(tokensCssPath, tokensCss, 'utf8');
     fs.writeFileSync(jsonPath, JSON.stringify(enriched, null, 2), 'utf8');
 
-    // Also persist in Wangun's central history store
     const history = this.listSavedBlueprints().filter((item) => item.targetProject !== slug);
     history.unshift({
       targetProject: slug,
       projectName: enriched.projectName || slug,
       stack: enriched.stack || 'react',
-      styleName: enriched.style?.name || 'Liquid Glass',
-      paletteName: enriched.palette?.productType || 'Jabar Smart ASN',
+      styleName: enriched.style?.name || 'Clean UI',
+      paletteName: enriched.palette?.productType || 'Civic Blue',
       authScope: enriched.authSchema?.scope || 'internal',
-      authPresetName: enriched.authSchema?.presetName || 'Jabar Smart ASN — Split Card SSO',
+      authPresetName: enriched.authSchema?.presetName || 'Internal SSO',
       updatedAt: enriched.updatedAt,
       masterMdPath,
       tokensCssPath,
@@ -271,7 +246,7 @@ ${enabledBlocks
   }
 
   loadProjectBlueprint(targetProject) {
-    const { slug, projectDir } = this.validateTargetProject(targetProject);
+    const { projectDir } = this.validateTargetProject(targetProject);
     const jsonPath = path.join(projectDir, 'design-system', 'ui-blueprint.json');
     if (!fs.existsSync(jsonPath)) {
       return null;

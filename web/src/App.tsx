@@ -1,25 +1,13 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import {
-  Palette,
-  LayoutGrid,
-  Shield,
-  FileCode2,
   Check,
-  Sparkles,
   Monitor,
   Tablet,
   Smartphone,
   Sun,
   Moon,
-  Plus,
   Search,
-  FolderGit2,
-  Sliders,
-  Type,
-  Image as ImageIcon,
-  Copy,
-  CheckCircle2,
-  Layers
+  Copy
 } from 'lucide-react';
 import {
   BlueprintPayload,
@@ -37,69 +25,58 @@ const DEFAULT_BLOCKS: WysiwygBlock[] = [
   {
     id: 'blk-navbar',
     type: 'navbar',
-    title: 'Header & Navigasi Cepat Aplikasi',
-    subtitle: 'Pencarian global, status SSO aktif, dan aksi cepat pengguna',
+    title: 'Navigasi & Pencarian Utama',
+    subtitle: 'Baris kontrol atas dengan pencarian cepat dan aksi utama',
     colSpan: 12,
-    variant: 'liquid-glass-topbar',
-    enabled: true
-  },
-  {
-    id: 'blk-hero',
-    type: 'hero',
-    title: 'Pusat Kendali Layanan Terintegrasi',
-    subtitle:
-      'Antarmuka bersih bebas AI-slop dengan hirarki visual tegas, palet warna terkunci, dan aset resmi Jawa Barat.',
-    colSpan: 12,
-    variant: 'jabar-split-banner',
+    variant: 'default',
     enabled: true
   },
   {
     id: 'blk-kpi',
     type: 'kpi',
-    title: 'Ringkasan Indikator Utama (Bento KPI)',
-    subtitle: 'Kartu metrik prioritas dengan kepadatan terukur',
+    title: 'Ringkasan Operasional',
+    subtitle: 'Metrik utama dalam satu permukaan terpadu',
     colSpan: 12,
-    variant: 'bento-3col',
+    variant: 'default',
     enabled: true
   },
   {
     id: 'blk-table',
     type: 'table',
-    title: 'Tabel Data & Antrean Verifikasi',
-    subtitle: 'Dilengkapi filter instan, pencarian kolom, dan ekspor dokumen',
+    title: 'Daftar Modul & Layanan',
+    subtitle: 'Tabel data utama dengan filter dan ekspor',
     colSpan: 8,
-    variant: 'enterprise-dense-table',
+    variant: 'default',
     enabled: true
   },
   {
     id: 'blk-chart',
     type: 'chart',
-    title: 'Tren Kinerja & Distribusi Bulanan',
-    subtitle: 'Visualisasi data aksesibel dengan label langsung',
+    title: 'Distribusi Aktivitas',
+    subtitle: 'Perbandingan mingguan',
     colSpan: 4,
-    variant: 'Bar & Area Chart',
+    variant: 'default',
     enabled: true
   },
   {
     id: 'blk-form',
     type: 'form',
-    title: 'Panel Input & Pengajuan Cepat',
-    subtitle: 'Form dengan label eksplisit, validasi inline, dan aksi utama tunggal',
+    title: 'Formulir Konfigurasi Cepat',
+    subtitle: 'Input dua kolom dengan label eksplisit',
     colSpan: 12,
-    variant: 'split-2col-form',
+    variant: 'default',
     enabled: true
   }
 ];
 
 const AUTH_METHOD_OPTIONS = [
-  { id: 'nip_password', label: 'Username / NIP + Password', scope: 'both' },
-  { id: 'sso_smart_jabar', label: 'SSO Smart Jabar (Pemprov)', scope: 'internal' },
-  { id: 'sso_authelia', label: 'SSO Authelia (auth.bangkit.io)', scope: 'internal' },
-  { id: 'totp_6digit', label: 'Authenticator 6-Digit (TOTP 2FA)', scope: 'both' },
-  { id: 'oauth_google', label: 'OAuth 2.0 (Google Sign-In)', scope: 'public' },
-  { id: 'oauth_github', label: 'OAuth 2.0 (GitHub Sign-In)', scope: 'public' },
-  { id: 'whatsapp_otp', label: 'WhatsApp OTP (RAKA Gateway)', scope: 'public' },
-  { id: 'modular_deferred', label: 'Ditentukan Kemudian (Modular AuthAdapter)', scope: 'public' }
+  { id: 'credentials', label: 'Username / Email + Password' },
+  { id: 'sso_primary', label: 'Single Sign-On Terpadu (SSO)' },
+  { id: 'totp_6digit', label: 'Authenticator 6-Digit (TOTP 2FA)' },
+  { id: 'oauth_google', label: 'OAuth 2.0 (Google)' },
+  { id: 'oauth_github', label: 'OAuth 2.0 (GitHub)' },
+  { id: 'otp_channel', label: 'Kode OTP (WhatsApp / Email)' },
+  { id: 'modular_deferred', label: 'Ditentukan Kemudian (Modular Auth)' }
 ];
 
 export function App() {
@@ -107,15 +84,13 @@ export function App() {
   const [workspaces, setWorkspaces] = useState<Array<{ name: string; hasMaster: boolean }>>([]);
   const [activeCanvasTab, setActiveCanvasTab] = useState<'login' | 'workspace' | 'contract'>('login');
   const [viewportMode, setViewportMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
-  const [selectedBlockId, setSelectedBlockId] = useState<string | null>('blk-hero');
+  const [selectedBlockId, setSelectedBlockId] = useState<string | null>('blk-table');
 
-  // Filter search states in right inspector
   const [paletteSearch, setPaletteSearch] = useState('');
   const [styleSearch, setStyleSearch] = useState('');
   const [fontSearch, setFontSearch] = useState('');
-  const [inspectorTab, setInspectorTab] = useState<'palette' | 'style' | 'shape' | 'libraries'>('palette');
+  const [inspectorTab, setInspectorTab] = useState<'palette' | 'shape' | 'style' | 'libraries'>('palette');
 
-  // Contract preview & save feedback
   const [contractPreview, setContractPreview] = useState<{ masterMd: string; tokensCss: string }>({
     masterMd: '',
     tokensCss: ''
@@ -124,88 +99,87 @@ export function App() {
     loading: boolean;
     message: string | null;
     error: string | null;
-    masterPath?: string;
   }>({ loading: false, message: null, error: null });
   const [copiedContract, setCopiedContract] = useState(false);
 
   const [blueprint, setBlueprint] = useState<BlueprintPayload>({
-    targetProject: 'sim-asn-jabar',
-    projectName: 'JABAR SMART ASN',
-    projectSubtitle: 'Satu akun terintegrasi untuk kemudahan layanan kepegawaian Pemerintah Provinsi Jawa Barat.',
-    appVersion: 'v1.0.1',
-    organizationName: 'Pemerintah Daerah Provinsi Jawa Barat • Badan Kepegawaian Daerah',
+    targetProject: 'aplikasi-baru',
+    projectName: 'Portal Layanan Terpadu',
+    projectSubtitle: 'Workspace operasional dan manajemen data terintegrasi.',
+    appVersion: 'v1.0.0',
+    organizationName: 'Bangkit Beruang Ecosystem',
     stack: 'react',
-    selectedLibraries: ['lucide-icons', 'radix-ui', 'react-bits', 'tambo-ai', 'chakra-ui'],
+    selectedLibraries: ['lucide-icons', 'radix-ui', 'chakra-ui'],
     style: {
-      id: 'liquid-glass-enterprise',
+      id: 'minimalism-and-swiss-style',
       no: 1,
-      name: 'Liquid Glass & Clean Enterprise Jabar',
+      name: 'Minimalism & Swiss Style',
       type: 'General',
-      keywords: 'Clean translucent surface, subtle Megamendung batik, sharp hierarchy, accessible contrast',
-      primaryColors: '#1D63DC, #059669, #F59E0B',
-      effects: 'Smooth backdrop blur, tri-color Jabar top accent bar',
-      bestFor: 'Portal pemerintahan, dashboard enterprise, SaaS & layanan publik',
-      variables: '--radius-card: 18px, --glass-blur: 14px',
+      keywords: 'Clean, simple, spacious, functional, high contrast, geometric, grid-based',
+      primaryColors: '#1D63DC, #0D9488',
+      effects: 'Subtle transitions, clear type hierarchy',
+      bestFor: 'Enterprise apps, dashboards, SaaS platforms',
+      variables: '--radius-card: 16px',
       status: 'active'
     },
     palette: {
-      id: 'jabar-smart-asn-official',
+      id: 'civic-royal-blue',
       no: 0,
-      productType: 'Jabar Smart ASN (Biru Pemprov & Mint Gedung Sate)',
+      productType: 'Civic Blue & Soft Mint (Clean Split Surface)',
       primary: '#1D63DC',
       onPrimary: '#FFFFFF',
-      secondary: '#059669',
+      secondary: '#0D9488',
       onSecondary: '#FFFFFF',
-      accent: '#F59E0B',
+      accent: '#EAB308',
       onAccent: '#0F172A',
-      background: '#F4F9FB',
+      background: '#F4F7FA',
       foreground: '#0F172A',
       card: '#FFFFFF',
       cardForeground: '#0F172A',
-      muted: '#E8F6F8',
+      muted: '#EAF5F6',
       mutedForeground: '#475569',
-      border: '#DCE6F2',
+      border: '#E2E8F0',
       destructive: '#DC2626',
       ring: '#1D63DC',
-      notes: 'Palet referensi Jabar Smart ASN'
+      notes: 'Biru tegas #1D63DC di atas permukaan kartu putih bersih dan panel sekunder mint lembut #EAF5F6.'
     },
     typography: {
       id: 'font-2',
       no: 2,
-      name: 'Modern Professional (Plus Jakarta Sans + Inter)',
+      name: 'Plus Jakarta Sans + Inter',
       category: 'Sans + Sans',
       headingFont: 'Plus Jakarta Sans',
       bodyFont: 'Inter',
-      keywords: 'modern, clean, authoritative, legible',
-      bestFor: 'Enterprise apps, government portals, dashboards',
+      keywords: 'clean, modern, legible',
+      bestFor: 'Web applications & dashboards',
       googleFontsUrl:
         'https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap',
-      notes: 'Standar tipografi bersih ekosistem NALAR'
+      notes: 'Pasangan font standar antarmuka modern'
     },
     shape: {
-      borderRadius: 18,
-      glassBlur: 14,
-      glassOpacity: 92,
+      borderRadius: 16,
+      glassBlur: 12,
+      glassOpacity: 94,
       density: 'comfortable',
       themeMode: 'light',
       showSidebar: true
     },
     authSchema: {
       scope: 'internal',
-      presetId: 'jabar-smart-asn-sso',
-      presetName: 'Jabar Smart ASN — Split Card SSO (Standar Internal Pemprov)',
-      authMethods: ['nip_password', 'sso_smart_jabar'],
-      ssoProviderName: 'Login dengan Smart Jabar',
-      greetingTitle: 'Wilujeng Sumping!',
-      greetingSubtitle: 'Silakan masuk untuk mengakses akun Anda',
-      heroBadge: 'Pemerintah Provinsi Jawa Barat',
-      heroTitle: 'Sistem Informasi Manajemen ASN',
+      presetId: 'internal-split-sso',
+      presetName: 'Internal — Split Panel & Single Sign-On',
+      authMethods: ['credentials', 'sso_primary'],
+      ssoProviderName: 'Masuk dengan SSO Terpadu',
+      greetingTitle: 'Selamat Datang',
+      greetingSubtitle: 'Masuk menggunakan akun Anda untuk mengakses layanan',
+      heroBadge: 'Akses Internal Terintegrasi',
+      heroTitle: 'Portal Kerja & Operasional Terpadu',
       heroSubtitle:
-        'Satu akun terintegrasi untuk kemudahan layanan kepegawaian Pemerintah Provinsi Jawa Barat.',
-      illustrationType: 'gedung-sate-asn',
-      showMegamendung: true,
-      showTriColorBar: true,
-      showBerakhlak: false
+        'Satu akun terintegrasi untuk mengakses seluruh modul layanan dan pengelolaan data secara aman.',
+      layoutVariant: 'split-card',
+      visualType: 'architectural-vector',
+      showBatikPattern: true,
+      showTopAccentBar: true
     },
     selectedLandmark: '20-jabar-gedung-sate-depan-siang.jpg',
     blocks: DEFAULT_BLOCKS
@@ -282,6 +256,7 @@ export function App() {
     setBlueprint((prev) => ({
       ...prev,
       authSchema: {
+        ...prev.authSchema,
         scope: preset.scope,
         presetId: preset.id,
         presetName: preset.name,
@@ -292,10 +267,9 @@ export function App() {
         heroBadge: preset.heroBadge,
         heroTitle: preset.heroTitle,
         heroSubtitle: preset.heroSubtitle,
-        illustrationType: preset.illustrationType,
-        showMegamendung: preset.showMegamendung,
-        showTriColorBar: preset.showTriColorBar,
-        showBerakhlak: preset.showBerakhlak
+        layoutVariant: preset.layoutVariant,
+        showBatikPattern: preset.showBatikPattern,
+        showTopAccentBar: preset.showTopAccentBar
       }
     }));
   };
@@ -330,42 +304,42 @@ export function App() {
     const defaults: Record<BlockType, { title: string; subtitle: string; colSpan: 4 | 6 | 8 | 12 }> = {
       navbar: {
         title: 'Header Navigasi & Pencarian',
-        subtitle: 'Baris kontrol atas dengan status SSO & tombol aksi utama',
+        subtitle: 'Baris kontrol atas dengan pencarian dan tombol aksi',
         colSpan: 12
       },
       hero: {
-        title: 'Banner Utama & Identitas Layanan',
-        subtitle: 'Penjelasan singkat nilai utama aplikasi dengan ilustrasi Jawa Barat',
+        title: 'Ringkasan Layanan Utama',
+        subtitle: 'Deskripsi singkat fungsi halaman dan tombol aksi primer',
         colSpan: 12
       },
       kpi: {
-        title: 'Kartu Indikator Kinerja (KPI)',
-        subtitle: 'Ringkasan 3 metrik kunci yang mendorong keputusan',
+        title: 'Indikator Kinerja Utama',
+        subtitle: '3 metrik kunci dalam satu kontainer terpadu',
         colSpan: 12
       },
       table: {
-        title: 'Tabel Data & Riwayat Transaksi',
-        subtitle: 'Dilengkapi filter, urutan kolom, dan aksi per baris',
+        title: 'Tabel Data & Riwayat',
+        subtitle: 'Dilengkapi filter dan ekspor data',
         colSpan: 8
       },
       chart: {
-        title: 'Grafik Analitik & Perbandingan',
-        subtitle: 'Visualisasi data aksesibel sesuai standar NALAR',
+        title: 'Grafik Perbandingan',
+        subtitle: 'Visualisasi tren mingguan',
         colSpan: 4
       },
       form: {
-        title: 'Formulir Input & Verifikasi Data',
-        subtitle: 'Input terstruktur dengan validasi jelas',
+        title: 'Formulir Input Data',
+        subtitle: 'Input terstruktur dua kolom',
         colSpan: 12
       },
       cards: {
-        title: 'Grid Katalog Modul Layanan',
-        subtitle: 'Daftar kartu modul yang dapat dipilih pengguna',
+        title: 'Daftar Modul Layanan',
+        subtitle: 'Kartu pilihan modul',
         colSpan: 6
       },
       'split-panel': {
-        title: 'Panel Detail & Pratinjau Dokumen',
-        subtitle: 'Tampilan dua sisi untuk inspeksi data mendalam',
+        title: 'Panel Inspeksi Detail',
+        subtitle: 'Tampilan dua sisi untuk pratinjau dokumen',
         colSpan: 6
       }
     };
@@ -444,9 +418,8 @@ export function App() {
       }
       setSaveStatus({
         loading: false,
-        message: `Kontrak Desain berhasil dikunci ke /workspace/${data.targetProject}/design-system/MASTER.md`,
-        error: null,
-        masterPath: data.files?.masterMdPath
+        message: `Tersimpan ke /workspace/${data.targetProject}/design-system/MASTER.md`,
+        error: null
       });
     } catch (err: any) {
       setSaveStatus({
@@ -462,221 +435,173 @@ export function App() {
       ? 'max-w-[412px]'
       : viewportMode === 'tablet'
       ? 'max-w-[768px]'
-      : 'max-w-[1160px]';
+      : 'max-w-[1100px]';
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#06130E] text-slate-100">
-      {/* TOP STUDIO HEADER BAR */}
-      <header className="sticky top-0 z-30 border-b border-emerald-900/60 bg-[#071D15]/95 backdrop-blur-md px-4 py-2.5">
-        <div className="max-w-[1800px] mx-auto flex flex-wrap items-center justify-between gap-3">
-          {/* Left: WANGUN Brand & Target Project Selector */}
-          <div className="flex items-center gap-3">
-            <div className="flex items-center gap-2.5">
-              <WangunLogo size={32} />
-              <div>
-                <div className="flex items-center gap-2">
-                  <span className="font-black text-base tracking-tight text-white">WANGUN</span>
-                  <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                    NALAR UI & WYSIWYG Studio
-                  </span>
-                </div>
-                <p className="text-[11px] text-emerald-200/70 hidden sm:block">
-                  Tentukan selera bentuk, warna, skema login SSO/OAuth, & blok WYSIWYG sebagai Kontrak Desain AI
-                </p>
-              </div>
-            </div>
-
-            <div className="h-6 w-px bg-emerald-900/70 hidden md:block mx-1" />
-
-            {/* Target Workspace Project Input / Dropdown */}
-            <div className="flex items-center gap-1.5 bg-slate-900/90 border border-emerald-800/70 rounded-lg px-2.5 py-1">
-              <FolderGit2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-              <span className="text-[11px] text-slate-400 font-mono">/workspace/</span>
-              <input
-                type="text"
-                list="workspace-project-list"
-                value={blueprint.targetProject}
-                onChange={(e) =>
-                  setBlueprint((prev) => ({ ...prev, targetProject: e.target.value }))
-                }
-                aria-label="Target folder proyek di workspace"
-                placeholder="nama-proyek"
-                className="bg-transparent text-xs font-mono font-bold text-emerald-300 outline-none w-36"
-              />
-              <datalist id="workspace-project-list">
-                {workspaces.map((ws) => (
-                  <option key={ws.name} value={ws.name} />
-                ))}
-              </datalist>
-            </div>
-          </div>
-
-          {/* Center: Mode Canvas Switcher (Login Schema | App WYSIWYG | Contract MASTER.md) */}
-          <div className="flex items-center gap-1 bg-slate-950/80 p-1 rounded-xl border border-emerald-900/60">
-            <button
-              type="button"
-              onClick={() => setActiveCanvasTab('login')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                activeCanvasTab === 'login'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <Shield className="w-3.5 h-3.5" />
-              <span>1. Skema Login (SSO / OAuth)</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveCanvasTab('workspace')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                activeCanvasTab === 'workspace'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <LayoutGrid className="w-3.5 h-3.5" />
-              <span>2. Kanvas WYSIWYG Aplikasi</span>
-            </button>
-            <button
-              type="button"
-              onClick={() => setActiveCanvasTab('contract')}
-              className={`px-3 py-1.5 rounded-lg text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer ${
-                activeCanvasTab === 'contract'
-                  ? 'bg-emerald-600 text-white shadow-sm'
-                  : 'text-slate-300 hover:text-white hover:bg-white/5'
-              }`}
-            >
-              <FileCode2 className="w-3.5 h-3.5" />
-              <span>3. Kontrak Desain (MASTER.md)</span>
-            </button>
-          </div>
-
-          {/* Right: Viewport + Light/Dark + Primary Action "Kunci Blueprint" */}
+    <div className="min-h-screen flex flex-col bg-white text-zinc-900">
+      {/* QUIET ARCHITECTURAL TOP STUDIO BAR */}
+      <header className="sticky top-0 z-30 h-13 border-b border-zinc-200 bg-white px-4 flex items-center justify-between gap-4">
+        {/* Left: WANGUN Brand + Target Workspace Input */}
+        <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
-            {/* Viewport Switcher */}
-            <div className="hidden xl:flex items-center bg-slate-900 border border-emerald-900/60 rounded-lg p-0.5">
-              {[
-                { id: 'desktop', icon: Monitor, label: 'Desktop' },
-                { id: 'tablet', icon: Tablet, label: 'Tablet' },
-                { id: 'mobile', icon: Smartphone, label: 'Mobile' }
-              ].map((vp) => {
-                const Icon = vp.icon;
-                return (
-                  <button
-                    key={vp.id}
-                    type="button"
-                    onClick={() => setViewportMode(vp.id as any)}
-                    title={`Pratinjau ${vp.label}`}
-                    className={`p-1.5 rounded-md text-xs transition-colors cursor-pointer ${
-                      viewportMode === vp.id
-                        ? 'bg-emerald-600 text-white'
-                        : 'text-slate-400 hover:text-white'
-                    }`}
-                  >
-                    <Icon className="w-3.5 h-3.5" />
-                  </button>
-                );
-              })}
-            </div>
-
-            {/* Theme Light / Dark Toggle */}
-            <button
-              type="button"
-              onClick={() =>
-                setBlueprint((prev) => ({
-                  ...prev,
-                  shape: {
-                    ...prev.shape,
-                    themeMode: prev.shape.themeMode === 'light' ? 'dark' : 'light'
-                  }
-                }))
-              }
-              className="px-2.5 py-1.5 rounded-lg border border-emerald-800/70 bg-slate-900 text-xs font-semibold flex items-center gap-1.5 hover:bg-slate-800 cursor-pointer"
-              title="Ubah Tema Kanvas (Terang / Gelap)"
-            >
-              {blueprint.shape.themeMode === 'light' ? (
-                <>
-                  <Sun className="w-3.5 h-3.5 text-amber-400" />
-                  <span className="hidden sm:inline">Light</span>
-                </>
-              ) : (
-                <>
-                  <Moon className="w-3.5 h-3.5 text-sky-400" />
-                  <span className="hidden sm:inline">Dark</span>
-                </>
-              )}
-            </button>
-
-            {/* Primary Save & Lock Blueprint CTA */}
-            <button
-              type="button"
-              onClick={handleApplyBlueprint}
-              disabled={saveStatus.loading}
-              className="px-4 py-1.5 rounded-lg bg-gradient-to-r from-emerald-500 to-teal-600 hover:from-emerald-400 hover:to-teal-500 text-slate-950 font-black text-xs flex items-center gap-1.5 shadow-lg shadow-emerald-950/50 cursor-pointer"
-            >
-              <CheckCircle2 className="w-4 h-4" />
-              <span>
-                {saveStatus.loading ? 'Menyimpan...' : 'Kunci Kontrak Desain ke Proyek'}
-              </span>
-            </button>
+            <WangunLogo size={24} />
+            <span className="font-bold text-sm tracking-tight text-zinc-900">WANGUN</span>
           </div>
+
+          <div className="h-4 w-px bg-zinc-200" />
+
+          <div className="flex items-center gap-1 bg-zinc-100 border border-zinc-200/80 rounded-md px-2.5 py-1">
+            <span className="text-[11px] text-zinc-400 font-mono">/workspace/</span>
+            <input
+              type="text"
+              list="workspace-project-list"
+              value={blueprint.targetProject}
+              onChange={(e) =>
+                setBlueprint((prev) => ({ ...prev, targetProject: e.target.value }))
+              }
+              aria-label="Target folder proyek di workspace"
+              placeholder="nama-proyek"
+              className="bg-transparent text-xs font-mono font-semibold text-zinc-800 outline-none w-32"
+            />
+            <datalist id="workspace-project-list">
+              {workspaces.map((ws) => (
+                <option key={ws.name} value={ws.name} />
+              ))}
+            </datalist>
+          </div>
+
+          {saveStatus.message && (
+            <span className="hidden xl:inline-flex items-center gap-1 text-xs font-medium text-emerald-700 bg-emerald-50 border border-emerald-200 px-2.5 py-0.5 rounded-md">
+              <Check className="w-3.5 h-3.5" />
+              <span>{saveStatus.message}</span>
+            </span>
+          )}
+          {saveStatus.error && (
+            <span className="text-xs font-medium text-red-700 bg-red-50 border border-red-200 px-2.5 py-0.5 rounded-md">
+              {saveStatus.error}
+            </span>
+          )}
         </div>
 
-        {/* Status Toast Bar when Blueprint is locked to disk */}
-        {(saveStatus.message || saveStatus.error) && (
-          <div
-            className={`max-w-[1800px] mx-auto mt-2 px-3 py-1.5 rounded-lg text-xs font-semibold flex items-center justify-between ${
-              saveStatus.error
-                ? 'bg-red-950/90 text-red-200 border border-red-700'
-                : 'bg-emerald-950/90 text-emerald-200 border border-emerald-600/60'
-            }`}
-          >
-            <div className="flex items-center gap-2">
-              <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-              <span>{saveStatus.error || saveStatus.message}</span>
-            </div>
+        {/* Center: Clean Segmented Mode Control (No numbers, no decorative icons) */}
+        <div className="flex items-center bg-zinc-100 p-0.5 rounded-lg border border-zinc-200/80">
+          {[
+            { id: 'login', label: 'Layar Login' },
+            { id: 'workspace', label: 'Kanvas Aplikasi' },
+            { id: 'contract', label: 'Kontrak Desain (MASTER.md)' }
+          ].map((tab) => (
             <button
+              key={tab.id}
               type="button"
-              onClick={() => setSaveStatus({ loading: false, message: null, error: null })}
-              className="text-[11px] underline ml-4"
+              onClick={() => setActiveCanvasTab(tab.id as any)}
+              className={`px-3 py-1 rounded-md text-xs font-semibold transition-all cursor-pointer ${
+                activeCanvasTab === tab.id
+                  ? 'bg-white text-zinc-900 shadow-2xs'
+                  : 'text-zinc-600 hover:text-zinc-900'
+              }`}
             >
-              Tutup
+              {tab.label}
             </button>
+          ))}
+        </div>
+
+        {/* Right: Viewport + Light/Dark Artboard + Single Primary Save Button */}
+        <div className="flex items-center gap-2">
+          <div className="hidden md:flex items-center bg-zinc-100 border border-zinc-200/80 rounded-md p-0.5">
+            {[
+              { id: 'desktop', icon: Monitor, label: 'Desktop' },
+              { id: 'tablet', icon: Tablet, label: 'Tablet' },
+              { id: 'mobile', icon: Smartphone, label: 'Mobile' }
+            ].map((vp) => {
+              const Icon = vp.icon;
+              return (
+                <button
+                  key={vp.id}
+                  type="button"
+                  onClick={() => setViewportMode(vp.id as any)}
+                  title={`Viewport ${vp.label}`}
+                  className={`p-1 rounded text-xs transition-colors cursor-pointer ${
+                    viewportMode === vp.id
+                      ? 'bg-white text-zinc-900 shadow-2xs'
+                      : 'text-zinc-500 hover:text-zinc-900'
+                  }`}
+                >
+                  <Icon className="w-3.5 h-3.5" />
+                </button>
+              );
+            })}
           </div>
-        )}
+
+          <button
+            type="button"
+            onClick={() =>
+              setBlueprint((prev) => ({
+                ...prev,
+                shape: {
+                  ...prev.shape,
+                  themeMode: prev.shape.themeMode === 'light' ? 'dark' : 'light'
+                }
+              }))
+            }
+            className="px-2.5 py-1 rounded-md border border-zinc-200 bg-white text-xs font-medium text-zinc-700 flex items-center gap-1.5 hover:bg-zinc-50 cursor-pointer"
+            title="Tema Artboard (Light / Dark)"
+          >
+            {blueprint.shape.themeMode === 'light' ? (
+              <>
+                <Sun className="w-3.5 h-3.5 text-amber-500" />
+                <span>Light</span>
+              </>
+            ) : (
+              <>
+                <Moon className="w-3.5 h-3.5 text-indigo-500" />
+                <span>Dark</span>
+              </>
+            )}
+          </button>
+
+          <button
+            type="button"
+            onClick={handleApplyBlueprint}
+            disabled={saveStatus.loading}
+            className="px-3.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white font-semibold text-xs transition-colors cursor-pointer"
+          >
+            {saveStatus.loading ? 'Menyimpan...' : 'Simpan Blueprint ke Proyek'}
+          </button>
+        </div>
       </header>
 
-      {/* MAIN 3-PANEL STUDIO WORKSPACE */}
-      <div className="flex-1 max-w-[1800px] w-full mx-auto grid grid-cols-1 lg:grid-cols-12 gap-0">
-        {/* LEFT PANEL (3 COLS): LOGIN SCHEMA CONFIGURATOR & WYSIWYG BLOCK BUILDER */}
-        <aside className="lg:col-span-3 border-r border-emerald-950 bg-[#081A13] p-4 overflow-y-auto max-h-[calc(100vh-110px)] space-y-5">
-          {/* App Identity Quick Fields */}
-          <div className="p-3.5 rounded-xl bg-slate-900/70 border border-emerald-900/50 space-y-2.5">
-            <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Identitas Aplikasi & Stack</span>
-            </div>
+      {/* 3-COLUMN STUDIO BODY (Fixed 280px/300px sidebars + expansive flex-1 center canvas like Figma/Framer) */}
+      <div className="flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-96px)]">
+        {/* LEFT SIDEBAR: STRUCTURE, LOGIN SCHEMA & BLOCKS */}
+        <aside className="w-full lg:w-[290px] shrink-0 border-r border-zinc-200 bg-white overflow-y-auto max-h-[calc(100vh-96px)] divide-y divide-zinc-200">
+          {/* Section 1: Identitas Proyek */}
+          <div className="p-4 space-y-3">
+            <div className="text-xs font-bold text-zinc-900">Proyek & Stack</div>
             <div>
-              <label className="block text-[11px] text-slate-400 mb-1">Nama Aplikasi</label>
+              <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                Nama Aplikasi
+              </label>
               <input
                 type="text"
                 value={blueprint.projectName}
                 onChange={(e) =>
                   setBlueprint((prev) => ({ ...prev, projectName: e.target.value }))
                 }
-                className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-bold text-white outline-none focus:border-emerald-500"
+                className="w-full px-2.5 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs font-medium text-zinc-900 outline-none focus:border-zinc-900"
               />
             </div>
-            <div className="grid grid-cols-2 gap-2">
-              <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Stack Utama (22)</label>
+            <div className="grid grid-cols-3 gap-2">
+              <div className="col-span-2">
+                <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                  Technology Stack (22)
+                </label>
                 <select
                   value={blueprint.stack}
                   onChange={(e) =>
                     setBlueprint((prev) => ({ ...prev, stack: e.target.value }))
                   }
-                  aria-label="Pilih Technology Stack"
-                  className="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-semibold text-emerald-300 outline-none"
+                  aria-label="Technology Stack"
+                  className="w-full px-2 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs font-medium text-zinc-900 outline-none"
                 >
                   {(catalog?.techStacks || []).map((st) => (
                     <option key={st.id} value={st.id}>
@@ -686,78 +611,63 @@ export function App() {
                 </select>
               </div>
               <div>
-                <label className="block text-[11px] text-slate-400 mb-1">Versi</label>
+                <label className="block text-[11px] font-medium text-zinc-500 mb-1">Versi</label>
                 <input
                   type="text"
                   value={blueprint.appVersion}
                   onChange={(e) =>
                     setBlueprint((prev) => ({ ...prev, appVersion: e.target.value }))
                   }
-                  className="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs font-mono text-white outline-none"
+                  className="w-full px-2 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs font-mono text-zinc-900 outline-none"
                 />
               </div>
             </div>
           </div>
 
-          {/* SECTION A: SKEMA LOGIN (INTERNAL SSO vs UMUM/PUBLIK OAUTH/AUTHENTICATOR) */}
-          <div className="p-3.5 rounded-xl bg-slate-900/70 border border-emerald-900/50 space-y-3">
+          {/* Section 2: Skema Login & Autentikasi */}
+          <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                <Shield className="w-3.5 h-3.5" />
-                <span>Skema Login & Autentikasi</span>
+              <span className="text-xs font-bold text-zinc-900">Skema Login</span>
+              <div className="inline-flex bg-zinc-100 p-0.5 rounded-md border border-zinc-200 text-[11px] font-semibold">
+                <button
+                  type="button"
+                  onClick={() => {
+                    const preset = catalog?.loginPresets.find(
+                      (p) => p.id === 'internal-split-sso'
+                    );
+                    if (preset) applyLoginPreset(preset);
+                    setActiveCanvasTab('login');
+                  }}
+                  className={`px-2 py-0.5 rounded cursor-pointer ${
+                    blueprint.authSchema.scope === 'internal'
+                      ? 'bg-white text-zinc-900 shadow-2xs'
+                      : 'text-zinc-500'
+                  }`}
+                >
+                  Internal (SSO)
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    const preset = catalog?.loginPresets.find(
+                      (p) => p.id === 'public-deferred-modular'
+                    );
+                    if (preset) applyLoginPreset(preset);
+                    setActiveCanvasTab('login');
+                  }}
+                  className={`px-2 py-0.5 rounded cursor-pointer ${
+                    blueprint.authSchema.scope === 'public'
+                      ? 'bg-white text-zinc-900 shadow-2xs'
+                      : 'text-zinc-500'
+                  }`}
+                >
+                  Umum
+                </button>
               </div>
-              <button
-                type="button"
-                onClick={() => setActiveCanvasTab('login')}
-                className="text-[10px] font-bold text-sky-400 hover:underline"
-              >
-                Lihat Layar
-              </button>
             </div>
 
-            {/* Scope Switcher: Internal (SSO) vs Umum/Publik (OAuth / Authenticator / Ditentukan Kemudian) */}
-            <div className="grid grid-cols-2 gap-1.5 p-1 rounded-lg bg-slate-950 border border-slate-800">
-              <button
-                type="button"
-                onClick={() => {
-                  const internalPreset = catalog?.loginPresets.find(
-                    (p) => p.id === 'jabar-smart-asn-sso'
-                  );
-                  if (internalPreset) applyLoginPreset(internalPreset);
-                  setActiveCanvasTab('login');
-                }}
-                className={`py-1.5 px-2 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
-                  blueprint.authSchema.scope === 'internal'
-                    ? 'bg-emerald-600 text-white'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Internal (Wajib SSO)
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  const publicPreset = catalog?.loginPresets.find(
-                    (p) => p.id === 'public-deferred-modular'
-                  );
-                  if (publicPreset) applyLoginPreset(publicPreset);
-                  setActiveCanvasTab('login');
-                }}
-                className={`py-1.5 px-2 rounded-md text-[11px] font-bold transition-colors cursor-pointer ${
-                  blueprint.authSchema.scope === 'public'
-                    ? 'bg-amber-500 text-slate-950'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                Umum (OAuth / 2FA)
-              </button>
-            </div>
-
-            {/* Preset Cards */}
-            <div className="space-y-1.5">
-              <label className="block text-[11px] text-slate-400">
-                Preset Skema Login ({catalog?.loginPresets.length || 5} Pilihan):
-              </label>
+            {/* Clean List of Login Presets (No shouty uppercase green badges) */}
+            <div className="space-y-1">
               {(catalog?.loginPresets || []).map((preset) => {
                 const active = blueprint.authSchema.presetId === preset.id;
                 return (
@@ -768,41 +678,40 @@ export function App() {
                       applyLoginPreset(preset);
                       setActiveCanvasTab('login');
                     }}
-                    className={`w-full text-left p-2.5 rounded-lg border transition-all cursor-pointer ${
+                    className={`w-full text-left px-2.5 py-2 rounded-md border text-xs transition-colors flex items-center justify-between cursor-pointer ${
                       active
-                        ? 'bg-emerald-950/80 border-emerald-500 text-white'
-                        : 'bg-slate-950/60 border-slate-800/80 text-slate-300 hover:border-slate-700'
+                        ? 'bg-zinc-900 text-white border-zinc-900 font-semibold'
+                        : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
                     }`}
                   >
-                    <div className="flex items-center justify-between gap-1 mb-0.5">
-                      <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                        {preset.badge}
-                      </span>
-                      {active && <Check className="w-3.5 h-3.5 text-emerald-400" />}
-                    </div>
-                    <div className="text-xs font-bold leading-snug">{preset.name}</div>
+                    <span className="truncate">{preset.name}</span>
+                    <span
+                      className={`text-[10px] px-1.5 py-0.5 rounded shrink-0 ml-2 ${
+                        active ? 'bg-white/15 text-white' : 'bg-zinc-100 text-zinc-500'
+                      }`}
+                    >
+                      {preset.badge}
+                    </span>
                   </button>
                 );
               })}
             </div>
 
-            {/* Checkboxes for Auth Methods */}
+            {/* Auth Methods Checkboxes */}
             <div className="pt-1 space-y-1.5">
-              <label className="block text-[11px] text-slate-400">
-                Komponen Metode Login Aktif:
-              </label>
+              <div className="text-[11px] font-medium text-zinc-500">Metode Autentikasi Aktif</div>
               {AUTH_METHOD_OPTIONS.map((opt) => {
                 const checked = blueprint.authSchema.authMethods.includes(opt.id);
                 return (
                   <label
                     key={opt.id}
-                    className="flex items-center gap-2 text-xs text-slate-200 cursor-pointer select-none"
+                    className="flex items-center gap-2 text-xs text-zinc-700 cursor-pointer select-none"
                   >
                     <input
                       type="checkbox"
                       checked={checked}
                       onChange={() => toggleAuthMethod(opt.id)}
-                      className="rounded accent-emerald-500"
+                      className="rounded accent-zinc-900"
                     />
                     <span>{opt.label}</span>
                   </label>
@@ -810,54 +719,62 @@ export function App() {
               })}
             </div>
 
-            {/* Illustration & Ornament Toggles */}
-            <div className="pt-2 border-t border-slate-800 space-y-2">
-              <label className="block text-[11px] text-slate-400">
-                Ilustrasi Panel Kiri Login:
-              </label>
-              <div className="grid grid-cols-2 gap-1.5">
-                <button
-                  type="button"
-                  onClick={() =>
-                    setBlueprint((prev) => ({
-                      ...prev,
-                      authSchema: { ...prev.authSchema, illustrationType: 'gedung-sate-asn' }
-                    }))
-                  }
-                  className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    blueprint.authSchema.illustrationType === 'gedung-sate-asn'
-                      ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
-                      : 'bg-slate-950 border-slate-800 text-slate-400'
-                  }`}
-                >
-                  Gedung Sate & ASN
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    setBlueprint((prev) => ({
-                      ...prev,
-                      authSchema: { ...prev.authSchema, illustrationType: 'landmark-jabar' }
-                    }))
-                  }
-                  className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
-                    blueprint.authSchema.illustrationType === 'landmark-jabar'
-                      ? 'bg-emerald-950 border-emerald-500 text-emerald-300'
-                      : 'bg-slate-950 border-slate-800 text-slate-400'
-                  }`}
-                >
-                  34 Landmark Jabar
-                </button>
+            {/* Layout & Visual Style of Login Card */}
+            <div className="pt-2 border-t border-zinc-100 space-y-2">
+              <div className="grid grid-cols-2 gap-2">
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Bentuk Kartu Login
+                  </label>
+                  <select
+                    value={blueprint.authSchema.layoutVariant}
+                    onChange={(e) =>
+                      setBlueprint((prev) => ({
+                        ...prev,
+                        authSchema: {
+                          ...prev.authSchema,
+                          layoutVariant: e.target.value as 'split-card' | 'centered-card'
+                        }
+                      }))
+                    }
+                    className="w-full px-2 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-800"
+                  >
+                    <option value="split-card">Split 2 Panel</option>
+                    <option value="centered-card">Kartu Tunggal</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                    Visual Panel Kiri
+                  </label>
+                  <select
+                    value={blueprint.authSchema.visualType}
+                    onChange={(e) =>
+                      setBlueprint((prev) => ({
+                        ...prev,
+                        authSchema: {
+                          ...prev.authSchema,
+                          visualType: e.target.value as any
+                        }
+                      }))
+                    }
+                    className="w-full px-2 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-800"
+                  >
+                    <option value="architectural-vector">Vektor Sistem</option>
+                    <option value="landmark-photo">Ilustrasi Landmark</option>
+                    <option value="minimal-typography">Tipografi Minimal</option>
+                  </select>
+                </div>
               </div>
 
-              {blueprint.authSchema.illustrationType === 'landmark-jabar' && (
+              {blueprint.authSchema.visualType === 'landmark-photo' && (
                 <select
                   value={blueprint.selectedLandmark}
                   onChange={(e) =>
                     setBlueprint((prev) => ({ ...prev, selectedLandmark: e.target.value }))
                   }
-                  aria-label="Pilih Landmark Jawa Barat"
-                  className="w-full px-2 py-1.5 rounded-lg bg-slate-950 border border-slate-800 text-xs text-slate-200"
+                  aria-label="Pilih Landmark"
+                  className="w-full px-2 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-800"
                 >
                   {(catalog?.landmarks || []).map((lm) => (
                     <option key={lm.id} value={lm.filename}>
@@ -867,61 +784,44 @@ export function App() {
                 </select>
               )}
 
-              <div className="flex flex-col gap-1.5 pt-1">
-                <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+              <div className="flex items-center gap-4 pt-1">
+                <label className="flex items-center gap-1.5 text-xs text-zinc-600 cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={blueprint.authSchema.showMegamendung}
+                    checked={blueprint.authSchema.showBatikPattern}
                     onChange={(e) =>
                       setBlueprint((prev) => ({
                         ...prev,
-                        authSchema: { ...prev.authSchema, showMegamendung: e.target.checked }
+                        authSchema: { ...prev.authSchema, showBatikPattern: e.target.checked }
                       }))
                     }
-                    className="accent-emerald-500"
+                    className="accent-zinc-900"
                   />
-                  <span>Latar Motif Batik Megamendung Halus</span>
+                  <span>Motif Latar Halus</span>
                 </label>
-                <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
+                <label className="flex items-center gap-1.5 text-xs text-zinc-600 cursor-pointer">
                   <input
                     type="checkbox"
-                    checked={blueprint.authSchema.showTriColorBar}
+                    checked={blueprint.authSchema.showTopAccentBar}
                     onChange={(e) =>
                       setBlueprint((prev) => ({
                         ...prev,
-                        authSchema: { ...prev.authSchema, showTriColorBar: e.target.checked }
+                        authSchema: { ...prev.authSchema, showTopAccentBar: e.target.checked }
                       }))
                     }
-                    className="accent-emerald-500"
+                    className="accent-zinc-900"
                   />
-                  <span>Garis Aksen Atas 3 Warna Jabar</span>
-                </label>
-                <label className="flex items-center gap-2 text-xs text-slate-300 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={blueprint.authSchema.showBerakhlak}
-                    onChange={(e) =>
-                      setBlueprint((prev) => ({
-                        ...prev,
-                        authSchema: { ...prev.authSchema, showBerakhlak: e.target.checked }
-                      }))
-                    }
-                    className="accent-emerald-500"
-                  />
-                  <span>Tampilkan Badge Resmi BerAKHLAK</span>
+                  <span>Garis Aksen Atas</span>
                 </label>
               </div>
             </div>
           </div>
 
-          {/* SECTION B: PALET BLOK WYSIWYG APLIKASI */}
-          <div className="p-3.5 rounded-xl bg-slate-900/70 border border-emerald-900/50 space-y-3">
+          {/* Section 3: Komponen Blok WYSIWYG */}
+          <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                <LayoutGrid className="w-3.5 h-3.5" />
-                <span>Tambah Blok WYSIWYG</span>
-              </div>
-              <label className="flex items-center gap-1.5 text-[11px] text-slate-300 cursor-pointer">
+              <span className="text-xs font-bold text-zinc-900">Komponen Halaman</span>
+              <label className="flex items-center gap-1.5 text-xs text-zinc-600 cursor-pointer">
                 <input
                   type="checkbox"
                   checked={blueprint.shape.showSidebar}
@@ -931,28 +831,28 @@ export function App() {
                       shape: { ...prev.shape, showSidebar: e.target.checked }
                     }))
                   }
-                  className="accent-emerald-500"
+                  className="accent-zinc-900"
                 />
-                <span>Sidebar Kiri</span>
+                <span>Sidebar Navigasi</span>
               </label>
             </div>
 
             <div className="grid grid-cols-2 gap-1.5">
               {[
-                { type: 'navbar', label: '+ Topbar / Search' },
-                { type: 'hero', label: '+ Hero Banner Jabar' },
-                { type: 'kpi', label: '+ Bento KPI Cards' },
+                { type: 'navbar', label: '+ Topbar' },
+                { type: 'hero', label: '+ Banner Hero' },
+                { type: 'kpi', label: '+ Ringkasan KPI' },
                 { type: 'table', label: '+ Tabel Data' },
-                { type: 'chart', label: '+ Grafik Analitik' },
-                { type: 'form', label: '+ Form Input' },
-                { type: 'cards', label: '+ Katalog Modul' },
-                { type: 'split-panel', label: '+ Split Detail' }
+                { type: 'chart', label: '+ Grafik' },
+                { type: 'form', label: '+ Formulir' },
+                { type: 'cards', label: '+ Grid Modul' },
+                { type: 'split-panel', label: '+ Panel Detail' }
               ].map((btn) => (
                 <button
                   key={btn.type}
                   type="button"
                   onClick={() => addBlock(btn.type as BlockType)}
-                  className="py-1.5 px-2.5 rounded-lg bg-slate-950 hover:bg-emerald-950/80 border border-slate-800 hover:border-emerald-500/60 text-left text-[11px] font-bold text-slate-200 transition-colors cursor-pointer"
+                  className="py-1.5 px-2.5 rounded-md bg-zinc-50 hover:bg-zinc-100 border border-zinc-200 text-left text-xs font-medium text-zinc-700 transition-colors cursor-pointer"
                 >
                   {btn.label}
                 </button>
@@ -961,28 +861,10 @@ export function App() {
           </div>
         </aside>
 
-        {/* CENTER PANEL (6 COLS): LIVE INTERACTIVE WYSIWYG CANVAS */}
-        <main className="lg:col-span-6 bg-[#040D09] p-4 sm:p-6 overflow-y-auto max-h-[calc(100vh-110px)] flex flex-col items-center">
-          {/* Canvas Contextual Tip Bar */}
-          <div className="w-full max-w-[1160px] mb-3 flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-900/90 border border-emerald-900/50 text-xs">
-            <div className="flex items-center gap-2 text-emerald-300 font-semibold">
-              <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span>
-                {activeCanvasTab === 'login'
-                  ? 'Kanvas WYSIWYG Login: Klik teks mana pun di kartu login untuk mengedit langsung, atau pilih preset di panel kiri.'
-                  : activeCanvasTab === 'workspace'
-                  ? 'Kanvas WYSIWYG Aplikasi: Klik blok untuk mengatur lebar (4/12, 6/12, 8/12, 12/12), urutan, atau teks.'
-                  : 'Kontrak Desain Otomatis: File MASTER.md & tokens.css yang dibaca AI Agent saat membangun aplikasi Anda.'}
-              </span>
-            </div>
-            <div className="text-[11px] font-mono text-slate-400">
-              Palet: <strong className="text-white">{blueprint.palette.productType}</strong>
-            </div>
-          </div>
-
-          {/* LIVE RENDERED VIEWPORT FRAME */}
+        {/* CENTER ARTBOARD: DOT-GRID ARCHITECTURAL DRAFTING TABLE */}
+        <main className="flex-1 min-w-0 bg-studio-canvas p-5 sm:p-8 overflow-y-auto max-h-[calc(100vh-96px)] flex flex-col items-center justify-start">
           <div
-            className={`w-full ${viewportWidthClass} rounded-2xl overflow-hidden shadow-2xl border border-emerald-900/60 transition-all duration-300`}
+            className={`w-full ${viewportWidthClass} rounded-xl overflow-hidden shadow-lg border border-zinc-300/80 bg-white transition-all duration-200`}
           >
             {activeCanvasTab === 'login' && (
               <LoginPreviewCanvas
@@ -1009,15 +891,15 @@ export function App() {
             )}
 
             {activeCanvasTab === 'contract' && (
-              <div className="bg-slate-950 p-6 space-y-5 text-slate-200">
-                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800 pb-4">
+              <div className="bg-white p-6 space-y-5 text-zinc-800">
+                <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
                   <div>
-                    <h2 className="text-base font-extrabold text-white">
-                      Pratinjau Kontrak Desain (`design-system/MASTER.md` & `tokens.css`)
+                    <h2 className="text-sm font-bold text-zinc-900">
+                      Dokumen Kontrak Desain (`design-system/MASTER.md` & `tokens.css`)
                     </h2>
-                    <p className="text-xs text-slate-400">
-                      Saat Anda klik &ldquo;Kunci Kontrak Desain ke Proyek&rdquo;, dokumen ini otomatis ditulis ke{' '}
-                      <code className="text-emerald-400">
+                    <p className="text-xs text-zinc-500">
+                      Lokasi penyimpanan:{' '}
+                      <code className="text-zinc-800 font-semibold">
                         /workspace/{blueprint.targetProject}/design-system/MASTER.md
                       </code>
                     </p>
@@ -1029,27 +911,23 @@ export function App() {
                       setCopiedContract(true);
                       setTimeout(() => setCopiedContract(false), 2000);
                     }}
-                    className="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs font-bold flex items-center gap-1.5 cursor-pointer"
+                    className="px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                   >
                     <Copy className="w-3.5 h-3.5" />
-                    <span>{copiedContract ? 'Tersalin!' : 'Salin MASTER.md'}</span>
+                    <span>{copiedContract ? 'Tersalin' : 'Salin MASTER.md'}</span>
                   </button>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider text-emerald-400">
-                    1. MASTER.md (Kontrak Instruksi AI Agent)
-                  </div>
-                  <pre className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-mono text-slate-200 overflow-x-auto max-h-[380px] whitespace-pre-wrap leading-relaxed">
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-zinc-700">MASTER.md</div>
+                  <pre className="p-4 rounded-lg bg-zinc-50 border border-zinc-200 text-[11px] font-mono text-zinc-800 overflow-x-auto max-h-[380px] whitespace-pre-wrap leading-relaxed">
                     {contractPreview.masterMd}
                   </pre>
                 </div>
 
-                <div className="space-y-3">
-                  <div className="text-xs font-bold uppercase tracking-wider text-sky-400">
-                    2. tokens.css (Variabel CSS Siap Impor)
-                  </div>
-                  <pre className="p-4 rounded-xl bg-slate-900 border border-slate-800 text-[11px] font-mono text-sky-200 overflow-x-auto max-h-[220px] whitespace-pre-wrap leading-relaxed">
+                <div className="space-y-2">
+                  <div className="text-xs font-bold text-zinc-700">tokens.css</div>
+                  <pre className="p-4 rounded-lg bg-zinc-50 border border-zinc-200 text-[11px] font-mono text-zinc-800 overflow-x-auto max-h-[200px] whitespace-pre-wrap leading-relaxed">
                     {contractPreview.tokensCss}
                   </pre>
                 </div>
@@ -1058,55 +936,48 @@ export function App() {
           </div>
         </main>
 
-        {/* RIGHT PANEL (3 COLS): TASTE INSPECTOR (194 PALETTES, 80 STYLES, SHAPE/RADIUS, 17 NALAR LIBRARIES) */}
-        <aside className="lg:col-span-3 border-l border-emerald-950 bg-[#081A13] p-4 overflow-y-auto max-h-[calc(100vh-110px)] space-y-4">
-          {/* Inspector Sub-Tabs */}
-          <div className="grid grid-cols-4 gap-1 p-1 rounded-xl bg-slate-950 border border-emerald-900/60 text-[11px] font-bold">
+        {/* RIGHT SIDEBAR: CLEAN PROPERTY INSPECTOR (PALETTE, SHAPE/FONT, STYLE, LIBRARIES) */}
+        <aside className="w-full lg:w-[300px] shrink-0 border-l border-zinc-200 bg-white overflow-y-auto max-h-[calc(100vh-96px)] flex flex-col">
+          {/* Clean Horizontal Tab Bar */}
+          <div className="grid grid-cols-4 border-b border-zinc-200 bg-zinc-50/60 text-xs font-semibold">
             {[
-              { id: 'palette', label: 'Warna (196)', icon: Palette },
-              { id: 'shape', label: 'Bentuk & Font', icon: Sliders },
-              { id: 'style', label: 'Gaya (80)', icon: Sparkles },
-              { id: 'libraries', label: '17 Pustaka', icon: Layers }
-            ].map((tab) => {
-              const Icon = tab.icon;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => setInspectorTab(tab.id as any)}
-                  className={`py-1.5 px-1.5 rounded-lg flex flex-col items-center gap-1 transition-colors cursor-pointer ${
-                    inspectorTab === tab.id
-                      ? 'bg-emerald-600 text-white'
-                      : 'text-slate-400 hover:text-white'
-                  }`}
-                >
-                  <Icon className="w-3.5 h-3.5" />
-                  <span className="truncate">{tab.label}</span>
-                </button>
-              );
-            })}
+              { id: 'palette', label: 'Warna' },
+              { id: 'shape', label: 'Bentuk' },
+              { id: 'style', label: 'Gaya UI' },
+              { id: 'libraries', label: 'Pustaka' }
+            ].map((tab) => (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setInspectorTab(tab.id as any)}
+                className={`py-2.5 text-center border-b-2 transition-colors cursor-pointer ${
+                  inspectorTab === tab.id
+                    ? 'border-zinc-900 text-zinc-900 bg-white'
+                    : 'border-transparent text-zinc-500 hover:text-zinc-800'
+                }`}
+              >
+                {tab.label}
+              </button>
+            ))}
           </div>
 
-          {/* TAB 1: COLOR PALETTES (194+ PALETTES + LIVE HEX TUNER) */}
+          {/* TAB 1: WARNA (HEX TUNER + 196 PALETTES) */}
           {inspectorTab === 'palette' && (
-            <div className="space-y-4">
-              {/* Custom Hex Color Fine-Tuner */}
-              <div className="p-3.5 rounded-xl bg-slate-900/70 border border-emerald-900/50 space-y-2.5">
-                <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
-                  Racik Warna Kustom (Live Hex)
-                </div>
+            <div className="divide-y divide-zinc-200">
+              <div className="p-4 space-y-2.5">
+                <div className="text-xs font-bold text-zinc-900">Token Warna Aktif</div>
                 <div className="grid grid-cols-2 gap-2">
                   {[
-                    { key: 'primary', label: 'Primary (CTA)' },
+                    { key: 'primary', label: 'Primary' },
                     { key: 'secondary', label: 'Secondary' },
                     { key: 'accent', label: 'Accent' },
                     { key: 'background', label: 'Background' },
-                    { key: 'card', label: 'Card Surface' },
-                    { key: 'muted', label: 'Panel Kiri / Muted' }
+                    { key: 'card', label: 'Card' },
+                    { key: 'muted', label: 'Surface Muted' }
                   ].map((item) => (
-                    <div
+                    <label
                       key={item.key}
-                      className="flex items-center gap-2 p-1.5 rounded-lg bg-slate-950 border border-slate-800"
+                      className="flex items-center gap-2 px-2 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 cursor-pointer"
                     >
                       <input
                         type="color"
@@ -1121,33 +992,38 @@ export function App() {
                           }))
                         }
                         aria-label={item.label}
-                        className="w-6 h-6 rounded cursor-pointer border-0 bg-transparent"
+                        className="w-5 h-5 rounded border-0 bg-transparent cursor-pointer shrink-0"
                       />
                       <div className="truncate">
-                        <div className="text-[10px] text-slate-400 truncate">{item.label}</div>
-                        <div className="text-[11px] font-mono font-bold text-white">
+                        <div className="text-[10px] text-zinc-500 truncate">{item.label}</div>
+                        <div className="text-[11px] font-mono font-semibold text-zinc-800">
                           {(blueprint.palette as any)[item.key]}
                         </div>
                       </div>
-                    </div>
+                    </label>
                   ))}
                 </div>
               </div>
 
-              {/* Searchable 194+ Product Color Palettes */}
-              <div className="space-y-2">
-                <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
-                  <Search className="w-3.5 h-3.5 text-slate-400" />
+              <div className="p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-zinc-900">Katalog Palet</span>
+                  <span className="text-[11px] text-zinc-400">
+                    {catalog?.counts.palettes || 196} palet
+                  </span>
+                </div>
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-zinc-50 border border-zinc-200">
+                  <Search className="w-3.5 h-3.5 text-zinc-400" />
                   <input
                     type="text"
                     value={paletteSearch}
                     onChange={(e) => setPaletteSearch(e.target.value)}
-                    placeholder="Cari dari 196 palet warna (mis. Gov, Fintech, Emerald)..."
-                    className="w-full bg-transparent text-xs text-white outline-none"
+                    placeholder="Cari kategori atau warna..."
+                    className="w-full bg-transparent text-xs text-zinc-900 outline-none"
                   />
                 </div>
 
-                <div className="space-y-1.5 max-h-[420px] overflow-y-auto pr-1">
+                <div className="space-y-1 max-h-[420px] overflow-y-auto pr-1">
                   {filteredPalettes.map((pal) => {
                     const active = blueprint.palette.id === pal.id;
                     return (
@@ -1155,33 +1031,22 @@ export function App() {
                         key={pal.id}
                         type="button"
                         onClick={() => setBlueprint((prev) => ({ ...prev, palette: pal }))}
-                        className={`w-full text-left p-2.5 rounded-xl border transition-all cursor-pointer ${
+                        className={`w-full text-left px-2.5 py-2 rounded-md border transition-colors flex items-center justify-between gap-2 cursor-pointer ${
                           active
-                            ? 'bg-emerald-950/80 border-emerald-400'
-                            : 'bg-slate-900/60 border-slate-800/80 hover:border-slate-700'
+                            ? 'bg-zinc-900 text-white border-zinc-900'
+                            : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-50'
                         }`}
                       >
-                        <div className="flex items-center justify-between gap-2 mb-1.5">
-                          <span className="text-xs font-bold text-white truncate">
-                            {pal.productType}
-                          </span>
-                          <div className="flex items-center gap-1 shrink-0">
-                            {[pal.primary, pal.secondary, pal.accent, pal.muted, pal.card].map(
-                              (hex, idx) => (
-                                <span
-                                  key={idx}
-                                  className="w-3.5 h-3.5 rounded-full border border-white/20"
-                                  style={{ backgroundColor: hex }}
-                                />
-                              )
-                            )}
-                          </div>
+                        <span className="text-xs font-medium truncate">{pal.productType}</span>
+                        <div className="flex items-center gap-1 shrink-0">
+                          {[pal.primary, pal.secondary, pal.accent, pal.muted].map((hex, idx) => (
+                            <span
+                              key={idx}
+                              className="w-3.5 h-3.5 rounded-full border border-black/15"
+                              style={{ backgroundColor: hex }}
+                            />
+                          ))}
                         </div>
-                        {pal.notes && (
-                          <div className="text-[10px] text-slate-400 line-clamp-1">
-                            {pal.notes}
-                          </div>
-                        )}
                       </button>
                     );
                   })}
@@ -1190,19 +1055,16 @@ export function App() {
             </div>
           )}
 
-          {/* TAB 2: SHAPE, BORDER RADIUS, GLASS BLUR & TYPOGRAPHY (74 PAIRINGS) */}
+          {/* TAB 2: BENTUK & TIPOGRAFI */}
           {inspectorTab === 'shape' && (
-            <div className="space-y-4">
-              <div className="p-3.5 rounded-xl bg-slate-900/70 border border-emerald-900/50 space-y-3">
-                <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400">
-                  Dimensi Bentuk & Liquid Glass
-                </div>
+            <div className="divide-y divide-zinc-200">
+              <div className="p-4 space-y-4">
+                <div className="text-xs font-bold text-zinc-900">Geometri & Kepadatan</div>
 
-                {/* Border Radius Slider */}
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-slate-300">Kelengkungan Sudut (Radius)</span>
-                    <span className="font-mono font-bold text-emerald-400">
+                    <span className="text-zinc-600">Radius Sudut Kartu</span>
+                    <span className="font-mono font-semibold text-zinc-900">
                       {blueprint.shape.borderRadius}px
                     </span>
                   </div>
@@ -1217,20 +1079,14 @@ export function App() {
                         shape: { ...prev.shape, borderRadius: Number(e.target.value) }
                       }))
                     }
-                    className="w-full accent-emerald-500"
+                    className="w-full accent-zinc-900"
                   />
-                  <div className="flex justify-between text-[10px] text-slate-400 mt-1">
-                    <span>Tajam (0px)</span>
-                    <span>Standar (12px)</span>
-                    <span>Kapsul Lunak (24px+)</span>
-                  </div>
                 </div>
 
-                {/* Liquid Glass Blur Slider */}
                 <div>
                   <div className="flex justify-between text-xs mb-1">
-                    <span className="text-slate-300">Liquid Glass Blur</span>
-                    <span className="font-mono font-bold text-emerald-400">
+                    <span className="text-zinc-600">Intensitas Translusen (Blur)</span>
+                    <span className="font-mono font-semibold text-zinc-900">
                       {blueprint.shape.glassBlur}px
                     </span>
                   </div>
@@ -1245,18 +1101,17 @@ export function App() {
                         shape: { ...prev.shape, glassBlur: Number(e.target.value) }
                       }))
                     }
-                    className="w-full accent-emerald-500"
+                    className="w-full accent-zinc-900"
                   />
                 </div>
 
-                {/* Content Density Selector */}
                 <div>
-                  <label className="block text-xs text-slate-300 mb-1.5">
-                    Kepadatan Tata Letak (Content Density)
+                  <label className="block text-xs text-zinc-600 mb-1.5">
+                    Kepadatan Informasi
                   </label>
                   <div className="grid grid-cols-3 gap-1.5">
                     {[
-                      { id: 'compact', label: 'Padat (B2B)' },
+                      { id: 'compact', label: 'Padat' },
                       { id: 'comfortable', label: 'Seimbang' },
                       { id: 'spacious', label: 'Lega' }
                     ].map((d) => (
@@ -1269,10 +1124,10 @@ export function App() {
                             shape: { ...prev.shape, density: d.id as any }
                           }))
                         }
-                        className={`py-1.5 px-2 rounded-lg text-[11px] font-bold border cursor-pointer ${
+                        className={`py-1.5 px-2 rounded-md text-xs font-medium border cursor-pointer ${
                           blueprint.shape.density === d.id
-                            ? 'bg-emerald-600 border-emerald-400 text-white'
-                            : 'bg-slate-950 border-slate-800 text-slate-400'
+                            ? 'bg-zinc-900 border-zinc-900 text-white'
+                            : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50'
                         }`}
                       >
                         {d.label}
@@ -1282,23 +1137,22 @@ export function App() {
                 </div>
               </div>
 
-              {/* Typography Pairings (74 Pairings) */}
-              <div className="p-3.5 rounded-xl bg-slate-900/70 border border-emerald-900/50 space-y-2.5">
-                <div className="text-[11px] font-black uppercase tracking-wider text-emerald-400 flex items-center gap-1.5">
-                  <Type className="w-3.5 h-3.5" />
-                  <span>Pasangan Tipografi (74 Font Pairings)</span>
+              <div className="p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-zinc-900">Pasangan Font</span>
+                  <span className="text-[11px] text-zinc-400">74 pilihan</span>
                 </div>
-                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
-                  <Search className="w-3.5 h-3.5 text-slate-400" />
+                <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-zinc-50 border border-zinc-200">
+                  <Search className="w-3.5 h-3.5 text-zinc-400" />
                   <input
                     type="text"
                     value={fontSearch}
                     onChange={(e) => setFontSearch(e.target.value)}
-                    placeholder="Cari font (mis. Plus Jakarta, Inter, Poppins)..."
-                    className="w-full bg-transparent text-xs text-white outline-none"
+                    placeholder="Cari font..."
+                    className="w-full bg-transparent text-xs text-zinc-900 outline-none"
                   />
                 </div>
-                <div className="space-y-1.5 max-h-[280px] overflow-y-auto pr-1">
+                <div className="space-y-1 max-h-[340px] overflow-y-auto pr-1">
                   {filteredFonts.map((f) => {
                     const active = blueprint.typography.id === f.id;
                     return (
@@ -1306,15 +1160,19 @@ export function App() {
                         key={f.id}
                         type="button"
                         onClick={() => setBlueprint((prev) => ({ ...prev, typography: f }))}
-                        className={`w-full text-left p-2.5 rounded-lg border transition-all cursor-pointer ${
+                        className={`w-full text-left px-2.5 py-2 rounded-md border transition-colors cursor-pointer ${
                           active
-                            ? 'bg-emerald-950/80 border-emerald-400 text-white'
-                            : 'bg-slate-950/60 border-slate-800 text-slate-300 hover:border-slate-700'
+                            ? 'bg-zinc-900 text-white border-zinc-900'
+                            : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-50'
                         }`}
                       >
-                        <div className="text-xs font-bold">{f.name}</div>
-                        <div className="text-[11px] text-emerald-300/90 font-mono">
-                          Heading: {f.headingFont} · Body: {f.bodyFont}
+                        <div className="text-xs font-semibold">{f.name}</div>
+                        <div
+                          className={`text-[11px] font-mono ${
+                            active ? 'text-zinc-300' : 'text-zinc-500'
+                          }`}
+                        >
+                          {f.headingFont} / {f.bodyFont}
                         </div>
                       </button>
                     );
@@ -1324,20 +1182,24 @@ export function App() {
             </div>
           )}
 
-          {/* TAB 3: 80 UI STYLES FROM UI-UX-PRO-MAX */}
+          {/* TAB 3: 80 GAYA UI */}
           {inspectorTab === 'style' && (
-            <div className="space-y-3">
-              <div className="flex items-center gap-2 px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800">
-                <Search className="w-3.5 h-3.5 text-slate-400" />
+            <div className="p-4 space-y-2.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-zinc-900">Arah Gaya Visual</span>
+                <span className="text-[11px] text-zinc-400">80 gaya</span>
+              </div>
+              <div className="flex items-center gap-2 px-2.5 py-1.5 rounded-md bg-zinc-50 border border-zinc-200">
+                <Search className="w-3.5 h-3.5 text-zinc-400" />
                 <input
                   type="text"
                   value={styleSearch}
                   onChange={(e) => setStyleSearch(e.target.value)}
-                  placeholder="Cari dari 80 gaya UI (mis. Glass, Minimalism, Bento)..."
-                  className="w-full bg-transparent text-xs text-white outline-none"
+                  placeholder="Cari gaya (Minimalism, Glass, Bento)..."
+                  className="w-full bg-transparent text-xs text-zinc-900 outline-none"
                 />
               </div>
-              <div className="space-y-2 max-h-[540px] overflow-y-auto pr-1">
+              <div className="space-y-1.5 max-h-[540px] overflow-y-auto pr-1">
                 {filteredStyles.map((st) => {
                   const active = blueprint.style.id === st.id;
                   return (
@@ -1345,24 +1207,20 @@ export function App() {
                       key={st.id}
                       type="button"
                       onClick={() => setBlueprint((prev) => ({ ...prev, style: st }))}
-                      className={`w-full text-left p-3 rounded-xl border transition-all cursor-pointer ${
+                      className={`w-full text-left p-2.5 rounded-md border transition-colors cursor-pointer ${
                         active
-                          ? 'bg-emerald-950/80 border-emerald-400 text-white'
-                          : 'bg-slate-900/60 border-slate-800/80 text-slate-300 hover:border-slate-700'
+                          ? 'bg-zinc-900 text-white border-zinc-900'
+                          : 'bg-white text-zinc-800 border-zinc-200 hover:bg-zinc-50'
                       }`}
                     >
-                      <div className="flex items-center justify-between gap-2 mb-1">
-                        <span className="text-xs font-extrabold text-white">{st.name}</span>
-                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300">
-                          {st.type}
-                        </span>
-                      </div>
-                      <p className="text-[11px] text-slate-400 line-clamp-2 mb-1">
+                      <div className="text-xs font-bold mb-0.5">{st.name}</div>
+                      <p
+                        className={`text-[11px] line-clamp-2 ${
+                          active ? 'text-zinc-300' : 'text-zinc-500'
+                        }`}
+                      >
                         {st.keywords}
                       </p>
-                      <div className="text-[10px] text-emerald-300/80">
-                        Cocok untuk: {st.bestFor}
-                      </div>
                     </button>
                   );
                 })}
@@ -1370,50 +1228,52 @@ export function App() {
             </div>
           )}
 
-          {/* TAB 4: 17 NALAR STANDARD UI/GUI/UX LIBRARIES */}
+          {/* TAB 4: 17 PUSTAKA STANDAR NALAR */}
           {inspectorTab === 'libraries' && (
-            <div className="space-y-2.5 max-h-[580px] overflow-y-auto pr-1">
-              <div className="text-xs font-bold text-emerald-300">
-                Pilih Pustaka dari 17 Standar Resmi NALAR (`SOP-03`):
+            <div className="p-4 space-y-2.5">
+              <div className="text-xs font-bold text-zinc-900">
+                17 Pustaka Komponen Standar
               </div>
-              {(catalog?.nalarLibraries || []).map((lib) => {
-                const selected = blueprint.selectedLibraries.includes(lib.id);
-                return (
-                  <label
-                    key={lib.id}
-                    className={`block p-2.5 rounded-xl border transition-all cursor-pointer ${
-                      selected
-                        ? 'bg-emerald-950/80 border-emerald-500 text-white'
-                        : 'bg-slate-900/50 border-slate-800 text-slate-300'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2 mb-1">
+              <div className="space-y-1.5 max-h-[560px] overflow-y-auto pr-1">
+                {(catalog?.nalarLibraries || []).map((lib) => {
+                  const selected = blueprint.selectedLibraries.includes(lib.id);
+                  return (
+                    <label
+                      key={lib.id}
+                      className={`flex items-start gap-2.5 p-2.5 rounded-md border transition-colors cursor-pointer ${
+                        selected
+                          ? 'bg-zinc-50 border-zinc-900 text-zinc-900'
+                          : 'bg-white border-zinc-200 text-zinc-700 hover:bg-zinc-50/60'
+                      }`}
+                    >
                       <input
                         type="checkbox"
                         checked={selected}
                         onChange={() => toggleLibrary(lib.id)}
-                        className="accent-emerald-500"
+                        className="mt-0.5 accent-zinc-900"
                       />
-                      <span className="text-xs font-extrabold">{lib.name}</span>
-                    </div>
-                    <div className="text-[10px] text-emerald-300/80 font-semibold mb-1">
-                      {lib.category}
-                    </div>
-                    <p className="text-[11px] text-slate-400 leading-snug">{lib.focus}</p>
-                  </label>
-                );
-              })}
+                      <div>
+                        <div className="text-xs font-bold leading-snug">{lib.name}</div>
+                        <p className="text-[11px] text-zinc-500 leading-snug mt-0.5">
+                          {lib.focus}
+                        </p>
+                      </div>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           )}
         </aside>
       </div>
 
-      {/* STUDIO GLOBAL FOOTER */}
+      {/* STUDIO FOOTER */}
       <EcosystemFooter
         appName="WANGUN"
         appVersion="v1.0.0"
-        organizationText="NALAR UI Manager & WYSIWYG Design Blueprint Studio • wangun.bangkit.io"
-        variant="dark"
+        organizationText="UI Manager & WYSIWYG Blueprint Studio • wangun.bangkit.io"
+        variant="light"
+        compact
       />
     </div>
   );

@@ -9,19 +9,25 @@
   }
 }
 
-/* Megamendung Cloud Batik Watermark Pattern (subtle Jabar Smart ASN aesthetic) */
-.bg-megamendung-light {
-  background-color: #f4f9fb;
-  background-image:
-    radial-gradient(circle at 18% 22%, rgba(2, 132, 199, 0.06) 0%, transparent 45%),
-    radial-gradient(circle at 82% 78%, rgba(5, 150, 105, 0.06) 0%, transparent 45%),
-    url("data:image/svg+xml,%3Csvg width='160' height='96' viewBox='0 0 160 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%230284c7' stroke-width='1.4' stroke-opacity='0.065'%3E%3Cpath d='M22 58c-9 0-16-6-16-14 0-7 5-12 12-13 3-9 12-15 23-15 12 0 21 7 24 16 8 1 14 7 14 14 0 7-6 12-15 12H22z'/%3E%3Cpath d='M26 53c-6 0-11-4-11-9 0-5 4-8 9-9 2-6 9-10 17-10 9 0 15 5 17 11 6 1 10 5 10 9 0 5-4 8-10 8H26z'/%3E%3Cpath d='M98 84c-9 0-16-6-16-14 0-7 5-12 12-13 3-9 12-15 23-15 12 0 21 7 24 16 8 1 14 7 14 14 0 7-6 12-15 12H98z'/%3E%3Cpath d='M102 79c-6 0-11-4-11-9 0-5 4-8 9-9 2-6 9-10 17-10 9 0 15 5 17 11 6 1 10 5 10 9 0 5-4 8-10 8H102z'/%3E%3C/g%3E%3C/svg%3E");
+/* Architect drafting canvas subtle dot grid */
+.bg-studio-canvas {
+  background-color: #eef2f6;
+  background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+  background-size: 20px 20px;
 }
 
-.bg-megamendung-dark {
-  background-color: #061712;
+/* Subtle cloud batik watermark for auth canvas when enabled */
+.bg-batik-subtle-light {
+  background-color: #f4f7fa;
   background-image:
-    radial-gradient(circle at 18% 22%, rgba(16, 185, 129, 0.10) 0%, transparent 45%),
-    radial-gradient(circle at 82% 78%, rgba(2, 132, 199, 0.10) 0%, transparent 45%),
-    url("data:image/svg+xml,%3Csvg width='160' height='96' viewBox='0 0 160 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2310b981' stroke-width='1.4' stroke-opacity='0.08'%3E%3Cpath d='M22 58c-9 0-16-6-16-14 0-7 5-12 12-13 3-9 12-15 23-15 12 0 21 7 24 16 8 1 14 7 14 14 0 7-6 12-15 12H22z'/%3E%3Cpath d='M98 84c-9 0-16-6-16-14 0-7 5-12 12-13 3-9 12-15 23-15 12 0 21 7 24 16 8 1 14 7 14 14 0 7-6 12-15 12H98z'/%3E%3C/g%3E%3C/svg%3E");
+    radial-gradient(circle at 15% 20%, rgba(29, 99, 220, 0.045) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(13, 148, 136, 0.045) 0%, transparent 45%),
+    url("data:image/svg+xml,%3Csvg width='160' height='96' viewBox='0 0 160 96' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%230284c7' stroke-width='1.2' stroke-opacity='0.05'%3E%3Cpath d='M22 58c-9 0-16-6-16-14 0-7 5-12 12-13 3-9 12-15 23-15 12 0 21 7 24 16 8 1 14 7 14 14 0 7-6 12-15 12H22z'/%3E%3Cpath d='M98 84c-9 0-16-6-16-14 0-7 5-12 12-13 3-9 12-15 23-15 12 0 21 7 24 16 8 1 14 7 14 14 0 7-6 12-15 12H98z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.bg-batik-subtle-dark {
+  background-color: #0b111e;
+  background-image:
+    radial-gradient(circle at 15% 20%, rgba(29, 99, 220, 0.12) 0%, transparent 45%),
+    radial-gradient(circle at 85% 80%, rgba(13, 148, 136, 0.10) 0%, transparent 45%);
 }

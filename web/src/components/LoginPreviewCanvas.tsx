@@ -8,11 +8,10 @@ import {
   ShieldCheck,
   Smartphone,
   Globe,
-  Layers,
-  Sparkles
+  Code2
 } from 'lucide-react';
 import { BlueprintPayload } from '../types';
-import { JabarSmartAsnMark } from './WangunLogo';
+import { WangunLogo } from './WangunLogo';
 import { EcosystemFooter } from './EcosystemFooter';
 
 interface LoginPreviewCanvasProps {
@@ -20,9 +19,146 @@ interface LoginPreviewCanvasProps {
   onUpdateAuth: (patch: Partial<BlueprintPayload['authSchema']>) => void;
 }
 
+function ArchitecturalIllustration({
+  primary,
+  secondary,
+  accent,
+  isDark
+}: {
+  primary: string;
+  secondary: string;
+  accent: string;
+  isDark: boolean;
+}) {
+  return (
+    <svg
+      viewBox="0 0 360 210"
+      fill="none"
+      xmlns="http://www.w3.org/2000/svg"
+      className="w-full max-w-[330px] h-auto select-none"
+      aria-label="Ilustrasi Arsitektur Sistem"
+    >
+      {/* Soft shadow base */}
+      <ellipse
+        cx="180"
+        cy="192"
+        rx="132"
+        ry="10"
+        fill={isDark ? 'rgba(0,0,0,0.35)' : 'rgba(15, 23, 42, 0.06)'}
+      />
+      {/* Back glass window card */}
+      <rect
+        x="42"
+        y="26"
+        width="210"
+        height="136"
+        rx="12"
+        fill={isDark ? '#1E293B' : '#FFFFFF'}
+        stroke={isDark ? '#334155' : '#DCE6F2'}
+        strokeWidth="1.5"
+      />
+      {/* Window header dots */}
+      <circle cx="58" cy="40" r="3.5" fill={primary} />
+      <circle cx="70" cy="40" r="3.5" fill={accent} />
+      <circle cx="82" cy="40" r="3.5" fill={secondary} />
+      <line
+        x1="43"
+        y1="52"
+        x2="251"
+        y2="52"
+        stroke={isDark ? '#334155' : '#EEF2F6'}
+        strokeWidth="1.5"
+      />
+      {/* Structural columns inside window */}
+      <rect
+        x="58"
+        y="66"
+        width="54"
+        height="78"
+        rx="7"
+        fill={primary}
+        fillOpacity={isDark ? '0.22' : '0.10'}
+      />
+      <rect
+        x="122"
+        y="66"
+        width="114"
+        height="34"
+        rx="7"
+        fill={secondary}
+        fillOpacity={isDark ? '0.22' : '0.11'}
+      />
+      <rect
+        x="122"
+        y="110"
+        width="53"
+        height="34"
+        rx="7"
+        fill={isDark ? '#334155' : '#F1F5F9'}
+      />
+      <rect
+        x="183"
+        y="110"
+        width="53"
+        height="34"
+        rx="7"
+        fill={accent}
+        fillOpacity={isDark ? '0.24' : '0.16'}
+      />
+
+      {/* Foreground floating SSO Verification Card */}
+      <rect
+        x="174"
+        y="74"
+        width="146"
+        height="104"
+        rx="12"
+        fill={isDark ? '#0F172A' : '#FFFFFF'}
+        stroke={primary}
+        strokeWidth="1.5"
+      />
+      <rect x="190" y="90" width="28" height="28" rx="8" fill={primary} />
+      <path
+        d="M199 104L202.5 107.5L210 100"
+        stroke="#FFFFFF"
+        strokeWidth="2.2"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <rect
+        x="226"
+        y="94"
+        width="74"
+        height="7"
+        rx="3.5"
+        fill={isDark ? '#E2E8F0' : '#1E293B'}
+      />
+      <rect
+        x="226"
+        y="107"
+        width="52"
+        height="5"
+        rx="2.5"
+        fill={isDark ? '#64748B' : '#94A3B8'}
+      />
+      <rect
+        x="190"
+        y="132"
+        width="114"
+        height="28"
+        rx="7"
+        fill={secondary}
+        fillOpacity={isDark ? '0.25' : '0.12'}
+      />
+      <circle cx="204" cy="146" r="4" fill={secondary} />
+      <rect x="214" y="143" width="72" height="6" rx="3" fill={secondary} />
+    </svg>
+  );
+}
+
 export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanvasProps) {
   const [showPassword, setShowPassword] = useState(false);
-  const [nipValue, setNipValue] = useState('198505202008011002');
+  const [usernameValue, setUsernameValue] = useState('nama.pengguna@instansi.go.id');
   const [passwordValue, setPasswordValue] = useState('••••••••••••');
   const [totpDigits, setTotpDigits] = useState(['4', '8', '2', '9', '1', '5']);
 
@@ -30,241 +166,224 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
   const isDark = shape.themeMode === 'dark';
 
   const methods = authSchema.authMethods || [];
-  const hasCredential =
-    methods.includes('nip_password') ||
-    methods.includes('email_password') ||
-    methods.length === 0;
+  const hasCredential = methods.includes('credentials') || methods.length === 0;
   const hasTotp = methods.includes('totp_6digit');
-  const hasWaOtp = methods.includes('whatsapp_otp');
+  const hasOtpChannel = methods.includes('otp_channel');
   const hasOAuthGoogle = methods.includes('oauth_google');
   const hasOAuthGithub = methods.includes('oauth_github');
   const hasSso =
-    methods.includes('sso_smart_jabar') ||
-    methods.includes('sso_authelia') ||
+    methods.includes('sso_primary') ||
     methods.includes('modular_deferred') ||
     authSchema.scope === 'internal';
-  const isDeferredModular = methods.includes('modular_deferred');
 
   const cardRadius = `${shape.borderRadius}px`;
-  const controlRadius = `${Math.max(6, Math.round(shape.borderRadius * 0.65))}px`;
+  const controlRadius = `${Math.max(6, Math.round(shape.borderRadius * 0.6))}px`;
 
-  const outerBgClass = authSchema.showMegamendung
+  const outerBgClass = authSchema.showBatikPattern
     ? isDark
-      ? 'bg-megamendung-dark'
-      : 'bg-megamendung-light'
+      ? 'bg-batik-subtle-dark'
+      : 'bg-batik-subtle-light'
     : '';
 
-  const outerBgStyle: React.CSSProperties = authSchema.showMegamendung
+  const outerBgStyle: React.CSSProperties = authSchema.showBatikPattern
     ? {}
-    : { backgroundColor: isDark ? '#071712' : palette.background };
+    : { backgroundColor: isDark ? '#0B111E' : palette.background || '#F4F7FA' };
 
-  const cardSurfaceBg = isDark ? '#0D1F18' : palette.card;
+  const cardSurfaceBg = isDark ? '#111827' : palette.card || '#FFFFFF';
   const leftPanelBg = isDark
-    ? 'linear-gradient(160deg, rgba(6, 78, 59, 0.55) 0%, rgba(15, 23, 42, 0.85) 100%)'
-    : `linear-gradient(160deg, ${palette.muted || '#E8F6F8'} 0%, #E0F4F4 55%, #DCF3EC 100%)`;
+    ? 'linear-gradient(155deg, rgba(30, 41, 59, 0.85) 0%, rgba(15, 23, 42, 0.95) 100%)'
+    : `linear-gradient(155deg, ${palette.muted || '#EAF5F6'} 0%, #E3F2F5 55%, #E7F5EE 100%)`;
 
   const textMain = isDark ? '#F8FAFC' : palette.cardForeground || '#0F172A';
   const textSub = isDark ? '#94A3B8' : palette.mutedForeground || '#475569';
-  const borderCol = isDark ? 'rgba(148, 163, 184, 0.2)' : palette.border || '#DCE6F2';
+  const borderCol = isDark ? 'rgba(148, 163, 184, 0.18)' : palette.border || '#E2E8F0';
+  const inputBg = isDark ? '#1E293B' : '#EEF3F9';
 
-  const illustrationUrl =
-    authSchema.illustrationType === 'gedung-sate-asn'
-      ? '/assets/gedung-sate-asn.png'
-      : `/jabar-assets/landmarks/${encodeURIComponent(
-          selectedLandmark || '20-jabar-gedung-sate-depan-siang.jpg'
-        )}`;
+  const isSplit = authSchema.layoutVariant !== 'centered-card';
 
   return (
     <div
-      className={`w-full min-h-[640px] flex flex-col justify-between transition-all duration-300 ${outerBgClass}`}
+      className={`w-full min-h-[650px] flex flex-col justify-between transition-colors duration-200 ${outerBgClass}`}
       style={{
         ...outerBgStyle,
         fontFamily: `'${typography.bodyFont || 'Inter'}', sans-serif`
       }}
     >
-      {/* Top Floating Scope Pill Indicator inside Canvas */}
-      <div className="w-full pt-4 px-6 flex items-center justify-between">
-        <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full text-[11px] font-semibold bg-slate-900/80 text-white backdrop-blur-md border border-white/10 shadow-xs">
-          <span
-            className={`w-2 h-2 rounded-full ${
-              authSchema.scope === 'internal' ? 'bg-emerald-400' : 'bg-amber-400'
-            }`}
-          />
-          <span>
-            Mode Skema Login:{' '}
-            <strong className="uppercase tracking-wider">
-              {authSchema.scope === 'internal'
-                ? 'Internal Instansi (Wajib SSO)'
-                : 'Umum / Publik (OAuth / Authenticator / Modular)'}
-            </strong>
-          </span>
-        </div>
-
-        {isDeferredModular && (
-          <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[11px] font-semibold bg-amber-500/15 text-amber-700 dark:text-amber-300 border border-amber-500/30">
-            <Layers className="w-3.5 h-3.5" />
-            <span>AuthAdapter Modular Aktif (Provider Dapat Ditentukan Kemudian)</span>
-          </div>
-        )}
-      </div>
-
-      {/* Main Centered Split Auth Card */}
-      <div className="flex-1 flex items-center justify-center p-4 sm:p-8">
+      {/* Main Centered Login Card */}
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
         <div
-          className="w-full max-w-[940px] overflow-hidden shadow-2xl transition-all duration-300 border"
+          className={`w-full ${
+            isSplit ? 'max-w-[920px]' : 'max-w-[460px]'
+          } overflow-hidden transition-all duration-200 border`}
           style={{
             borderRadius: cardRadius,
             backgroundColor: cardSurfaceBg,
             borderColor: borderCol,
-            backdropFilter: `blur(${shape.glassBlur}px)`
+            boxShadow: isDark
+              ? '0 24px 48px -12px rgba(0, 0, 0, 0.55)'
+              : '0 20px 45px -15px rgba(15, 23, 42, 0.08)'
           }}
         >
-          {/* Top 3-Color Jabar Gradient Accent Bar (Blue -> Gold -> Green) */}
-          {authSchema.showTriColorBar && (
+          {/* Optional Top 3-Color Accent Bar */}
+          {authSchema.showTopAccentBar && (
             <div
               className="w-full h-1.5"
               style={{
-                background:
-                  'linear-gradient(90deg, #0284C7 0%, #0EA5E9 30%, #EAB308 55%, #16A34A 85%, #059669 100%)'
+                background: `linear-gradient(90deg, ${palette.primary} 0%, ${palette.accent} 52%, ${palette.secondary} 100%)`
               }}
             />
           )}
 
-          <div className="grid grid-cols-1 md:grid-cols-12 min-h-[510px]">
-            {/* LEFT PANEL: Jabar Smart ASN Identity & Gedung Sate Illustration */}
-            <div
-              className="md:col-span-6 p-7 sm:p-9 flex flex-col justify-between relative overflow-hidden"
-              style={{ background: leftPanelBg }}
-            >
-              {/* Top Pill Badge & System Title */}
-              <div className="z-10 text-center flex flex-col items-center">
-                <div
-                  className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-semibold shadow-2xs mb-4 border"
-                  style={{
-                    backgroundColor: isDark ? 'rgba(15, 23, 42, 0.75)' : '#FFFFFF',
-                    color: isDark ? '#E2E8F0' : '#334155',
-                    borderColor: isDark ? 'rgba(16, 185, 129, 0.3)' : '#E2E8F0'
-                  }}
-                >
-                  <span className="w-2 h-2 rounded-full bg-emerald-500" />
-                  <span
-                    contentEditable
-                    suppressContentEditableWarning
-                    onBlur={(e) => onUpdateAuth({ heroBadge: e.currentTarget.textContent || '' })}
-                    className="outline-none focus:ring-1 focus:ring-emerald-500 rounded px-0.5 cursor-text"
-                    title="Klik untuk mengedit teks badge instansi langsung di kanvas"
+          <div className={`grid grid-cols-1 ${isSplit ? 'md:grid-cols-12 min-h-[500px]' : ''}`}>
+            {/* LEFT PANEL (Only in Split Layout) */}
+            {isSplit && (
+              <div
+                className="md:col-span-6 p-8 sm:p-10 flex flex-col justify-between"
+                style={{ background: leftPanelBg }}
+              >
+                <div className="text-center flex flex-col items-center">
+                  <div
+                    className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full text-xs font-medium mb-4 border"
+                    style={{
+                      backgroundColor: isDark ? 'rgba(15, 23, 42, 0.7)' : '#FFFFFF',
+                      color: isDark ? '#E2E8F0' : '#334155',
+                      borderColor: isDark ? 'rgba(148, 163, 184, 0.2)' : '#E2E8F0'
+                    }}
                   >
-                    {authSchema.heroBadge}
-                  </span>
-                </div>
-
-                <h1
-                  contentEditable
-                  suppressContentEditableWarning
-                  onBlur={(e) => onUpdateAuth({ heroTitle: e.currentTarget.textContent || '' })}
-                  className="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug mb-2.5 outline-none focus:ring-2 focus:ring-sky-500/50 rounded px-1 cursor-text"
-                  style={{
-                    color: textMain,
-                    fontFamily: `'${typography.headingFont || 'Plus Jakarta Sans'}', sans-serif`
-                  }}
-                  title="Klik untuk mengubah judul di kanvas"
-                >
-                  {authSchema.heroTitle}
-                </h1>
-
-                <p
-                  contentEditable
-                  suppressContentEditableWarning
-                  onBlur={(e) => onUpdateAuth({ heroSubtitle: e.currentTarget.textContent || '' })}
-                  className="text-xs sm:text-[13px] leading-relaxed max-w-sm outline-none focus:ring-1 focus:ring-sky-500/40 rounded px-1 cursor-text"
-                  style={{ color: textSub }}
-                  title="Klik untuk mengubah deskripsi di kanvas"
-                >
-                  {authSchema.heroSubtitle}
-                </p>
-              </div>
-
-              {/* Center/Bottom Illustration (Gedung Sate & ASN or Selected Jabar Landmark) */}
-              <div className="my-3 flex flex-col items-center justify-center z-10">
-                {authSchema.illustrationType === 'gedung-sate-asn' ? (
-                  <img
-                    src={illustrationUrl}
-                    alt="Ilustrasi Gedung Sate dan ASN Jawa Barat"
-                    className={`w-full max-w-[340px] max-h-[250px] object-contain rounded-xl select-none ${
-                      isDark ? 'drop-shadow-md' : 'mix-blend-multiply'
-                    }`}
-                  />
-                ) : (
-                  <div className="w-full max-w-[340px] h-[220px] rounded-xl overflow-hidden shadow-md border border-white/40 relative">
-                    <img
-                      src={illustrationUrl}
-                      alt="Landmark Jawa Barat"
-                      className="w-full h-full object-cover"
+                    <span
+                      className="w-2 h-2 rounded-full"
+                      style={{ backgroundColor: palette.secondary }}
                     />
-                  </div>
-                )}
-
-                {authSchema.showBerakhlak && (
-                  <div className="mt-3 inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/85 dark:bg-slate-900/75 backdrop-blur-xs border border-slate-200/70 dark:border-slate-700">
-                    <img
-                      src="/jabar-assets/logos/logo-berakhlak-1024x1024.png"
-                      alt="BerAKHLAK"
-                      className="h-4 w-auto object-contain"
-                    />
-                    <span className="text-[10px] font-bold text-slate-600 dark:text-slate-300">
-                      ASN BerAKHLAK • Bangga Melayani Bangsa
+                    <span
+                      contentEditable
+                      suppressContentEditableWarning
+                      onBlur={(e) =>
+                        onUpdateAuth({ heroBadge: e.currentTarget.textContent || '' })
+                      }
+                      className="outline-none cursor-text"
+                      title="Klik untuk mengedit label"
+                    >
+                      {authSchema.heroBadge}
                     </span>
                   </div>
-                )}
-              </div>
-            </div>
 
-            {/* RIGHT PANEL: Interactive Login Form & Configurable Auth Schema */}
-            <div className="md:col-span-6 p-7 sm:p-10 flex flex-col justify-center">
-              {/* Brand Mark & App Title */}
-              <div className="flex items-center gap-3 mb-5">
-                <JabarSmartAsnMark size={40} />
+                  <h1
+                    contentEditable
+                    suppressContentEditableWarning
+                    onBlur={(e) => onUpdateAuth({ heroTitle: e.currentTarget.textContent || '' })}
+                    className="text-xl sm:text-2xl font-extrabold tracking-tight leading-snug mb-2.5 outline-none cursor-text"
+                    style={{
+                      color: textMain,
+                      fontFamily: `'${typography.headingFont || 'Plus Jakarta Sans'}', sans-serif`
+                    }}
+                    title="Klik untuk mengedit judul"
+                  >
+                    {authSchema.heroTitle}
+                  </h1>
+
+                  <p
+                    contentEditable
+                    suppressContentEditableWarning
+                    onBlur={(e) =>
+                      onUpdateAuth({ heroSubtitle: e.currentTarget.textContent || '' })
+                    }
+                    className="text-xs sm:text-[13px] leading-relaxed max-w-xs outline-none cursor-text"
+                    style={{ color: textSub }}
+                  >
+                    {authSchema.heroSubtitle}
+                  </p>
+                </div>
+
+                {/* Visual Area */}
+                <div className="my-4 flex items-center justify-center">
+                  {authSchema.visualType === 'landmark-photo' ? (
+                    <div
+                      className="w-full max-w-[320px] h-[200px] overflow-hidden border shadow-sm"
+                      style={{ borderRadius: controlRadius, borderColor: borderCol }}
+                    >
+                      <img
+                        src={`/jabar-assets/landmarks/${encodeURIComponent(
+                          selectedLandmark || '20-jabar-gedung-sate-depan-siang.jpg'
+                        )}`}
+                        alt="Ilustrasi Visual"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : authSchema.visualType === 'minimal-typography' ? (
+                    <div
+                      className="w-full max-w-[300px] p-5 border text-left space-y-2"
+                      style={{
+                        borderRadius: controlRadius,
+                        backgroundColor: isDark ? 'rgba(15, 23, 42, 0.5)' : 'rgba(255,255,255,0.75)',
+                        borderColor: borderCol
+                      }}
+                    >
+                      <div className="text-xs font-bold" style={{ color: textMain }}>
+                        Standar Akses Terverifikasi
+                      </div>
+                      <p className="text-[11px] leading-relaxed" style={{ color: textSub }}>
+                        Sesi pengguna dienkripsi end-to-end dan terhubung langsung dengan kebijakan hak akses berbasis peran (RBAC).
+                      </p>
+                    </div>
+                  ) : (
+                    <ArchitecturalIllustration
+                      primary={palette.primary}
+                      secondary={palette.secondary}
+                      accent={palette.accent}
+                      isDark={isDark}
+                    />
+                  )}
+                </div>
+              </div>
+            )}
+
+            {/* RIGHT PANEL: Form Login */}
+            <div className={`${isSplit ? 'md:col-span-6' : ''} p-8 sm:p-10 flex flex-col justify-center`}>
+              {/* Brand Identity */}
+              <div className="flex items-center gap-3 mb-6">
+                <WangunLogo size={34} />
                 <div className="leading-tight">
                   <div
-                    className="text-xs sm:text-sm font-black uppercase tracking-wide"
+                    className="text-xs sm:text-sm font-extrabold tracking-tight"
                     style={{ color: textMain }}
                   >
-                    {blueprint.projectName || 'JABAR SMART ASN'}
+                    {blueprint.projectName}
                   </div>
-                  <div className="text-[11px] font-medium" style={{ color: textSub }}>
+                  <div className="text-[11px]" style={{ color: textSub }}>
                     {authSchema.scope === 'internal'
                       ? 'Single Sign-On Internal'
-                      : 'Portal Akses Pengguna'}
+                      : 'Autentikasi Pengguna'}
                   </div>
                 </div>
               </div>
 
-              {/* Greeting Title ("Wilujeng Sumping!") */}
+              {/* Greeting */}
               <h2
                 contentEditable
                 suppressContentEditableWarning
                 onBlur={(e) => onUpdateAuth({ greetingTitle: e.currentTarget.textContent || '' })}
-                className="text-xl sm:text-2xl font-extrabold tracking-tight mb-1 outline-none focus:ring-2 focus:ring-sky-500/40 rounded px-0.5 cursor-text"
+                className="text-xl sm:text-2xl font-extrabold tracking-tight mb-1 outline-none cursor-text"
                 style={{
                   color: textMain,
                   fontFamily: `'${typography.headingFont || 'Plus Jakarta Sans'}', sans-serif`
                 }}
-                title="Klik untuk mengedit sapaan login"
               >
                 {authSchema.greetingTitle}
               </h2>
               <p
                 contentEditable
                 suppressContentEditableWarning
-                onBlur={(e) => onUpdateAuth({ greetingSubtitle: e.currentTarget.textContent || '' })}
-                className="text-xs sm:text-[13px] mb-5 outline-none focus:ring-1 focus:ring-sky-500/40 rounded px-0.5 cursor-text"
+                onBlur={(e) =>
+                  onUpdateAuth({ greetingSubtitle: e.currentTarget.textContent || '' })
+                }
+                className="text-xs sm:text-[13px] mb-6 outline-none cursor-text"
                 style={{ color: textSub }}
               >
                 {authSchema.greetingSubtitle}
               </p>
 
-              {/* Form Fields based on Selected Auth Methods */}
-              <div className="space-y-3.5">
+              {/* Dynamic Auth Inputs */}
+              <div className="space-y-4">
                 {hasCredential && (
                   <>
                     <div>
@@ -272,24 +391,22 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                         className="block text-xs font-semibold mb-1.5"
                         style={{ color: textMain }}
                       >
-                        {methods.includes('nip_password') || authSchema.scope === 'internal'
-                          ? 'Username / NIP'
-                          : 'Email / Username'}
+                        Username / Email
                       </label>
                       <div
                         className="flex items-center gap-2.5 px-3.5 py-2.5 border transition-colors"
                         style={{
                           borderRadius: controlRadius,
-                          backgroundColor: isDark ? '#132A21' : '#EEF3FA',
+                          backgroundColor: inputBg,
                           borderColor: borderCol
                         }}
                       >
                         <User className="w-4 h-4 shrink-0" style={{ color: textSub }} />
                         <input
                           type="text"
-                          value={nipValue}
-                          onChange={(e) => setNipValue(e.target.value)}
-                          aria-label="Username atau NIP"
+                          value={usernameValue}
+                          onChange={(e) => setUsernameValue(e.target.value)}
+                          aria-label="Username atau Email"
                           className="w-full bg-transparent text-xs sm:text-sm font-medium outline-none"
                           style={{ color: textMain }}
                         />
@@ -307,7 +424,7 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                         className="flex items-center gap-2.5 px-3.5 py-2.5 border transition-colors"
                         style={{
                           borderRadius: controlRadius,
-                          backgroundColor: isDark ? '#132A21' : '#EEF3FA',
+                          backgroundColor: inputBg,
                           borderColor: borderCol
                         }}
                       >
@@ -326,34 +443,38 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                           aria-label="Tampilkan atau sembunyikan password"
                           className="text-slate-400 hover:text-slate-600"
                         >
-                          {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                          {showPassword ? (
+                            <EyeOff className="w-4 h-4" />
+                          ) : (
+                            <Eye className="w-4 h-4" />
+                          )}
                         </button>
                       </div>
                     </div>
                   </>
                 )}
 
-                {hasWaOtp && (
+                {hasOtpChannel && (
                   <div>
                     <label
                       className="block text-xs font-semibold mb-1.5"
                       style={{ color: textMain }}
                     >
-                      Nomor WhatsApp Aktif (OTP 6-Digit)
+                      Nomor WhatsApp / Email
                     </label>
                     <div
                       className="flex items-center gap-2.5 px-3.5 py-2.5 border"
                       style={{
                         borderRadius: controlRadius,
-                        backgroundColor: isDark ? '#132A21' : '#EEF3FA',
+                        backgroundColor: inputBg,
                         borderColor: borderCol
                       }}
                     >
-                      <Smartphone className="w-4 h-4 shrink-0 text-emerald-600" />
+                      <Smartphone className="w-4 h-4 shrink-0" style={{ color: palette.secondary }} />
                       <input
                         type="text"
-                        defaultValue="+62 812-2035-0360"
-                        aria-label="Nomor WhatsApp"
+                        defaultValue="+62 812-0000-0000"
+                        aria-label="Nomor WhatsApp atau Email"
                         className="w-full bg-transparent text-xs sm:text-sm font-medium outline-none"
                         style={{ color: textMain }}
                       />
@@ -362,17 +483,17 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                 )}
 
                 {hasTotp && (
-                  <div className="pt-1">
+                  <div>
                     <div className="flex items-center justify-between mb-1.5">
                       <label
                         className="flex items-center gap-1.5 text-xs font-semibold"
                         style={{ color: textMain }}
                       >
-                        <ShieldCheck className="w-3.5 h-3.5 text-emerald-600" />
-                        <span>Kode 6-Digit Authenticator (TOTP 2FA)</span>
+                        <ShieldCheck className="w-3.5 h-3.5" style={{ color: palette.secondary }} />
+                        <span>Kode 6-Digit Authenticator</span>
                       </label>
-                      <span className="text-[10px] font-medium" style={{ color: textSub }}>
-                        Google Authenticator / Authelia
+                      <span className="text-[11px]" style={{ color: textSub }}>
+                        TOTP 2FA
                       </span>
                     </div>
                     <div className="grid grid-cols-6 gap-2">
@@ -388,10 +509,10 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                             next[idx] = e.target.value.slice(-1);
                             setTotpDigits(next);
                           }}
-                          className="w-full h-10 text-center font-mono text-sm font-bold border outline-none focus:ring-2"
+                          className="w-full h-10 text-center font-mono text-sm font-bold border outline-none"
                           style={{
                             borderRadius: controlRadius,
-                            backgroundColor: isDark ? '#132A21' : '#F8FAFC',
+                            backgroundColor: inputBg,
                             borderColor: borderCol,
                             color: textMain
                           }}
@@ -401,10 +522,10 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                   </div>
                 )}
 
-                {/* Primary Submit Button ("Masuk") */}
+                {/* Primary CTA */}
                 <button
                   type="button"
-                  className="w-full py-2.5 px-4 font-bold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-md hover:opacity-95 transition-all cursor-pointer"
+                  className="w-full py-2.5 px-4 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs hover:opacity-95 transition-opacity cursor-pointer"
                   style={{
                     borderRadius: controlRadius,
                     backgroundColor: palette.primary || '#1D63DC',
@@ -412,13 +533,13 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                   }}
                 >
                   <Lock className="w-3.5 h-3.5" />
-                  <span>{hasWaOtp && !hasCredential ? 'Kirim Kode OTP' : 'Masuk'}</span>
+                  <span>{hasOtpChannel && !hasCredential ? 'Kirim Kode Verifikasi' : 'Masuk'}</span>
                 </button>
 
                 {hasCredential && (
                   <div className="text-center">
                     <span
-                      className="text-xs font-semibold cursor-pointer hover:underline"
+                      className="text-xs font-medium cursor-pointer hover:underline"
                       style={{ color: palette.primary || '#1D63DC' }}
                     >
                       Lupa password?
@@ -428,10 +549,10 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
 
                 {/* Divider "atau" */}
                 {(hasSso || hasOAuthGoogle || hasOAuthGithub) && (
-                  <div className="relative flex items-center justify-center my-2">
+                  <div className="relative flex items-center justify-center my-1.5">
                     <div className="border-t w-full" style={{ borderColor: borderCol }} />
                     <span
-                      className="px-3 text-[11px] font-medium"
+                      className="px-3 text-[11px]"
                       style={{ backgroundColor: cardSurfaceBg, color: textSub }}
                     >
                       atau
@@ -440,21 +561,19 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                   </div>
                 )}
 
-                {/* Secondary SSO Button ("Login dengan Smart Jabar" / Custom SSO) */}
+                {/* Secondary SSO Button */}
                 {hasSso && (
                   <button
                     type="button"
-                    className="w-full py-2.5 px-4 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2.5 border transition-all hover:bg-slate-50/60 dark:hover:bg-slate-800/50 cursor-pointer"
+                    className="w-full py-2.5 px-4 font-medium text-xs sm:text-sm flex items-center justify-center gap-2.5 border transition-colors hover:bg-slate-50/60 cursor-pointer"
                     style={{
                       borderRadius: controlRadius,
                       borderColor: borderCol,
                       color: textMain,
-                      backgroundColor: isDark ? 'rgba(255,255,255,0.03)' : '#FFFFFF'
+                      backgroundColor: isDark ? 'rgba(255,255,255,0.02)' : '#FFFFFF'
                     }}
                   >
-                    <span className="w-5 h-5 rounded-full flex items-center justify-center bg-sky-500/15 text-sky-600 border border-sky-500/30">
-                      <Globe className="w-3 h-3" />
-                    </span>
+                    <Globe className="w-4 h-4" style={{ color: palette.primary }} />
                     <span
                       contentEditable
                       suppressContentEditableWarning
@@ -462,42 +581,41 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                         onUpdateAuth({ ssoProviderName: e.currentTarget.textContent || '' })
                       }
                       className="outline-none"
-                      title="Klik untuk mengedit label tombol SSO"
                     >
                       {authSchema.ssoProviderName}
                     </span>
                   </button>
                 )}
 
-                {/* Public OAuth Buttons (Google / GitHub) */}
+                {/* OAuth Buttons */}
                 {(hasOAuthGoogle || hasOAuthGithub) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {hasOAuthGoogle && (
                       <button
                         type="button"
-                        className="py-2 px-3 text-xs font-semibold border flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        className="py-2 px-3 text-xs font-medium border flex items-center justify-center gap-2"
                         style={{
                           borderRadius: controlRadius,
                           borderColor: borderCol,
                           color: textMain
                         }}
                       >
-                        <Globe className="w-3.5 h-3.5 text-sky-500" />
-                        <span>Google OAuth</span>
+                        <Globe className="w-3.5 h-3.5" style={{ color: palette.primary }} />
+                        <span>Google</span>
                       </button>
                     )}
                     {hasOAuthGithub && (
                       <button
                         type="button"
-                        className="py-2 px-3 text-xs font-semibold border flex items-center justify-center gap-2 hover:bg-slate-50 dark:hover:bg-slate-800"
+                        className="py-2 px-3 text-xs font-medium border flex items-center justify-center gap-2"
                         style={{
                           borderRadius: controlRadius,
                           borderColor: borderCol,
                           color: textMain
                         }}
                       >
-                        <Sparkles className="w-3.5 h-3.5 text-emerald-500" />
-                        <span>GitHub OAuth</span>
+                        <Code2 className="w-3.5 h-3.5" style={{ color: textMain }} />
+                        <span>GitHub</span>
                       </button>
                     )}
                   </div>
@@ -508,14 +626,11 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
         </div>
       </div>
 
-      {/* Bottom Official Footer inside Login Preview */}
+      {/* Bottom Footer inside Artboard */}
       <EcosystemFooter
-        appName={blueprint.projectName || 'Jabar Smart ASN'}
-        appVersion={blueprint.appVersion || 'v1.0.1'}
-        organizationText={
-          blueprint.organizationName ||
-          'Pemerintah Daerah Provinsi Jawa Barat • Badan Kepegawaian Daerah'
-        }
+        appName={blueprint.projectName}
+        appVersion={blueprint.appVersion}
+        organizationText={blueprint.organizationName}
         variant={isDark ? 'dark' : 'light'}
         compact
       />

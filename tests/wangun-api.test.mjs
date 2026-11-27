@@ -24,7 +24,7 @@ test('CatalogService loads 17 NALAR libraries, 22 stacks, 80 styles, 194+ palett
   assert.ok(catalog.counts.palettes >= 194);
   assert.equal(catalog.counts.typography, 74);
   assert.equal(catalog.counts.charts, 25);
-  assert.ok(catalog.loginPresets.some((p) => p.id === 'jabar-smart-asn-sso'));
+  assert.ok(catalog.loginPresets.some((p) => p.id === 'internal-split-sso'));
   assert.ok(catalog.loginPresets.some((p) => p.id === 'public-deferred-modular'));
 });
 
@@ -53,14 +53,12 @@ test('BlueprintService writes MASTER.md, tokens.css, and ui-blueprint.json and b
   const baseUrl = `http://127.0.0.1:${port}`;
 
   try {
-    // 1. Health check
     const healthRes = await fetch(`${baseUrl}/api/health`);
     assert.equal(healthRes.status, 200);
     const health = await healthRes.json();
     assert.equal(health.ok, true);
     assert.equal(health.counts.nalarLibraries, 17);
 
-    // 2. Reject path traversal attack (SOP-02)
     const traversalRes = await fetch(`${baseUrl}/api/blueprints/apply`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -71,46 +69,41 @@ test('BlueprintService writes MASTER.md, tokens.css, and ui-blueprint.json and b
     });
     assert.equal(traversalRes.status, 400);
 
-    // 3. Apply valid blueprint with Jabar Smart ASN SSO Login Schema
     const applyRes = await fetch(`${baseUrl}/api/blueprints/apply`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
-        targetProject: 'sim-asn-jabar',
-        projectName: 'Jabar Smart ASN',
-        projectSubtitle: 'Sistem Informasi Manajemen ASN Pemprov Jabar',
+        targetProject: 'aplikasi-baru',
+        projectName: 'Portal Operasional',
+        projectSubtitle: 'Workspace manajemen layanan terpadu',
         stack: 'react',
-        selectedLibraries: ['lucide-icons', 'radix-ui', 'react-bits'],
+        selectedLibraries: ['lucide-icons', 'radix-ui'],
         palette: {
-          productType: 'Jabar Smart ASN Official',
+          productType: 'Civic Blue & Soft Mint',
           primary: '#1D63DC',
-          secondary: '#059669',
-          accent: '#F59E0B',
-          background: '#F4F9FB',
+          secondary: '#0D9488',
+          accent: '#EAB308',
+          background: '#F4F7FA',
           foreground: '#0F172A',
           card: '#FFFFFF'
         },
         shape: {
-          borderRadius: 18,
-          glassBlur: 14,
-          glassOpacity: 90,
+          borderRadius: 16,
+          glassBlur: 12,
           density: 'comfortable',
           themeMode: 'light'
         },
         authSchema: {
           scope: 'internal',
-          presetId: 'jabar-smart-asn-sso',
-          presetName: 'Jabar Smart ASN — Split Card SSO',
-          greetingTitle: 'Wilujeng Sumping!',
-          ssoProviderName: 'Login dengan Smart Jabar',
-          authMethods: ['nip_password', 'sso_smart_jabar'],
-          illustrationType: 'gedung-sate-asn',
-          showMegamendung: true,
-          showTriColorBar: true
+          presetId: 'internal-split-sso',
+          presetName: 'Internal — Split Panel & Single Sign-On',
+          greetingTitle: 'Selamat Datang',
+          ssoProviderName: 'Masuk dengan SSO Terpadu',
+          authMethods: ['credentials', 'sso_primary'],
+          layoutVariant: 'split-card'
         },
         blocks: [
-          { id: 'b1', type: 'navbar', title: 'Topbar Jabar Smart ASN', colSpan: 12, enabled: true },
-          { id: 'b2', type: 'kpi', title: 'Ringkasan Kepegawaian', colSpan: 12, enabled: true }
+          { id: 'b1', type: 'navbar', title: 'Navigasi Utama', colSpan: 12, enabled: true }
         ]
       })
     });
@@ -122,8 +115,7 @@ test('BlueprintService writes MASTER.md, tokens.css, and ui-blueprint.json and b
     assert.ok(fs.existsSync(applied.files.jsonPath));
 
     const masterContent = fs.readFileSync(applied.files.masterMdPath, 'utf8');
-    assert.match(masterContent, /Wilujeng Sumping!/);
-    assert.match(masterContent, /Login dengan Smart Jabar/);
+    assert.match(masterContent, /Masuk dengan SSO Terpadu/);
     assert.match(masterContent, /\[BANGKIT\] Beruang Ecosystem/);
   } finally {
     server.close();

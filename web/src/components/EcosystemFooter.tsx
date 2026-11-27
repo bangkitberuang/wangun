@@ -5,6 +5,7 @@ interface EcosystemFooterProps {
   appName?: string;
   appVersion?: string;
   organizationText?: string;
+  customLogoUrl?: string | null;
   variant?: 'light' | 'dark';
   compact?: boolean;
 }
@@ -13,6 +14,7 @@ export function EcosystemFooter({
   appName = 'WANGUN',
   appVersion = 'v1.0.0',
   organizationText = 'NALAR UI Manager & WYSIWYG Design Blueprint Studio',
+  customLogoUrl = null,
   variant = 'dark',
   compact = false
 }: EcosystemFooterProps) {
@@ -31,7 +33,15 @@ export function EcosystemFooter({
       <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2.5 sm:gap-6">
         {/* Sisi Kiri: Logo + Brand + Versi */}
         <div className="flex items-center gap-2 shrink-0">
-          <WangunLogo size={22} />
+          {customLogoUrl ? (
+            <img
+              src={customLogoUrl}
+              alt={`${appName} Logo`}
+              className="w-5 h-5 object-contain rounded-xs shrink-0"
+            />
+          ) : (
+            <WangunLogo size={22} />
+          )}
           <span className={`font-black text-xs sm:text-sm tracking-wide ${isDark ? 'text-white' : 'text-slate-800'}`}>
             {appName}
           </span>

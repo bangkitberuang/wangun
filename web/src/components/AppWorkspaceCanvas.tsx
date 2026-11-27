@@ -46,7 +46,7 @@ export function AppWorkspaceCanvas({
   onDuplicateBlock,
   onDeleteBlock
 }: AppWorkspaceCanvasProps) {
-  const { palette, shape, typography, blocks } = blueprint;
+  const { palette, shape, typography, blocks, brandAssets } = blueprint;
   const isDark = shape.themeMode === 'dark';
 
   const cardRadius = `${shape.borderRadius}px`;
@@ -63,6 +63,9 @@ export function AppWorkspaceCanvas({
   const borderCol = isDark ? 'rgba(148, 163, 184, 0.16)' : palette.border || '#E2E8F0';
 
   const enabledBlocks = blocks.filter((b) => b.enabled !== false);
+  const customLogo = brandAssets?.logoDataUrl;
+  const customFavicon = brandAssets?.faviconDataUrl || customLogo;
+  const customBanner = brandAssets?.bannerDataUrl;
 
   const cycleColSpan = (current: 4 | 6 | 8 | 12): 4 | 6 | 8 | 12 => {
     const order: Array<4 | 6 | 8 | 12> = [4, 6, 8, 12];
@@ -79,6 +82,44 @@ export function AppWorkspaceCanvas({
         fontFamily: `'${typography.bodyFont || 'Inter'}', sans-serif`
       }}
     >
+      {/* Browser Tab & Favicon Live Preview Strip */}
+      <div
+        className={`w-full h-9 px-3 flex items-center justify-between border-b text-[11px] select-none ${
+          isDark
+            ? 'bg-slate-900/90 border-slate-800 text-slate-300'
+            : 'bg-zinc-100/90 border-zinc-200/90 text-zinc-600'
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 mr-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-slate-700" />
+            <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-slate-700" />
+            <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-slate-700" />
+          </div>
+          <div
+            className={`inline-flex items-center gap-2 px-3 py-1 rounded-t-md border-t border-x text-[11px] font-medium ${
+              isDark
+                ? 'bg-slate-950 border-slate-800 text-slate-200'
+                : 'bg-white border-zinc-200 text-zinc-800'
+            }`}
+          >
+            {customFavicon ? (
+              <img
+                src={customFavicon}
+                alt="Favicon Preview"
+                className="w-3.5 h-3.5 object-contain rounded-2xs shrink-0"
+              />
+            ) : (
+              <WangunLogo size={14} />
+            )}
+            <span className="truncate max-w-[220px]">{blueprint.projectName} — Workspace</span>
+          </div>
+        </div>
+        <span className="font-mono text-[10px] opacity-75">
+          {brandAssets?.faviconName ? `Favicon: ${brandAssets.faviconName}` : 'Favicon 16×16 Preview'}
+        </span>
+      </div>
+
       {blueprint.authSchema.showTopAccentBar && (
         <div
           className="w-full h-1"
@@ -103,7 +144,15 @@ export function AppWorkspaceCanvas({
                 className="flex items-center gap-2.5 px-2 pb-4 mb-3 border-b"
                 style={{ borderColor: borderCol }}
               >
-                <WangunLogo size={24} />
+                {customLogo ? (
+                  <img
+                    src={customLogo}
+                    alt={`${blueprint.projectName} Logo`}
+                    className="w-6 h-6 object-contain rounded-xs shrink-0"
+                  />
+                ) : (
+                  <WangunLogo size={24} />
+                )}
                 <div className="truncate">
                   <div
                     className="text-xs font-bold tracking-tight truncate"
@@ -157,6 +206,25 @@ export function AppWorkspaceCanvas({
 
         {/* 12-Column WYSIWYG Block Grid */}
         <div className="flex-1 p-5 sm:p-6">
+          {/* Custom Banner Preview Strip at Top of Workspace if Uploaded */}
+          {customBanner && !enabledBlocks.some((b) => b.type === 'hero') && (
+            <div
+              className="mb-4 overflow-hidden border relative h-36 flex items-end p-4"
+              style={{ borderRadius: cardRadius, borderColor: borderCol }}
+            >
+              <img
+                src={customBanner}
+                alt="Banner Aplikasi"
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-black/20 to-transparent" />
+              <div className="relative z-10 text-white">
+                <div className="text-sm font-bold">{blueprint.projectName}</div>
+                <div className="text-xs text-white/80">{blueprint.projectSubtitle}</div>
+              </div>
+            </div>
+          )}
+
           <div className="grid grid-cols-12 gap-4">
             {enabledBlocks.map((block, index) => {
               const isSelected = selectedBlockId === block.id;
@@ -237,31 +305,40 @@ export function AppWorkspaceCanvas({
                   {/* Block Content */}
                   {block.type === 'navbar' && (
                     <div className="flex flex-wrap items-center justify-between gap-3">
-                      <div>
-                        <h3
-                          contentEditable
-                          suppressContentEditableWarning
-                          onBlur={(e) =>
-                            onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
-                          }
-                          className="text-sm sm:text-base font-bold tracking-tight outline-none"
-                          style={{
-                            fontFamily: `'${typography.headingFont || 'Plus Jakarta Sans'}', sans-serif`
-                          }}
-                        >
-                          {block.title}
-                        </h3>
-                        <p
-                          contentEditable
-                          suppressContentEditableWarning
-                          onBlur={(e) =>
-                            onUpdateBlock(block.id, { subtitle: e.currentTarget.textContent || '' })
-                          }
-                          className="text-xs outline-none"
-                          style={{ color: textSub }}
-                        >
-                          {block.subtitle}
-                        </p>
+                      <div className="flex items-center gap-2.5">
+                        {customLogo && !shape.showSidebar && (
+                          <img
+                            src={customLogo}
+                            alt="Logo"
+                            className="w-7 h-7 object-contain rounded-xs"
+                          />
+                        )}
+                        <div>
+                          <h3
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) =>
+                              onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
+                            }
+                            className="text-sm sm:text-base font-bold tracking-tight outline-none"
+                            style={{
+                              fontFamily: `'${typography.headingFont || 'Plus Jakarta Sans'}', sans-serif`
+                            }}
+                          >
+                            {block.title}
+                          </h3>
+                          <p
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) =>
+                              onUpdateBlock(block.id, { subtitle: e.currentTarget.textContent || '' })
+                            }
+                            className="text-xs outline-none"
+                            style={{ color: textSub }}
+                          >
+                            {block.subtitle}
+                          </p>
+                        </div>
                       </div>
 
                       <div className="flex items-center gap-2">
@@ -301,8 +378,8 @@ export function AppWorkspaceCanvas({
                   )}
 
                   {block.type === 'hero' && (
-                    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                      <div className="space-y-1.5 max-w-xl">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                      <div className={`${customBanner ? 'md:col-span-7' : 'md:col-span-8'} space-y-1.5`}>
                         <h2
                           contentEditable
                           suppressContentEditableWarning
@@ -327,30 +404,44 @@ export function AppWorkspaceCanvas({
                         >
                           {block.subtitle}
                         </p>
+                        <div className="pt-2 flex items-center gap-2">
+                          <button
+                            type="button"
+                            className="px-3.5 py-2 text-xs font-semibold"
+                            style={{
+                              borderRadius: controlRadius,
+                              backgroundColor: palette.primary,
+                              color: palette.onPrimary
+                            }}
+                          >
+                            Aksi Utama
+                          </button>
+                          <button
+                            type="button"
+                            className="px-3.5 py-2 text-xs font-medium border"
+                            style={{
+                              borderRadius: controlRadius,
+                              borderColor: borderCol
+                            }}
+                          >
+                            Dokumentasi
+                          </button>
+                        </div>
                       </div>
-                      <div className="flex items-center gap-2 shrink-0">
-                        <button
-                          type="button"
-                          className="px-3.5 py-2 text-xs font-semibold"
-                          style={{
-                            borderRadius: controlRadius,
-                            backgroundColor: palette.primary,
-                            color: palette.onPrimary
-                          }}
-                        >
-                          Aksi Utama
-                        </button>
-                        <button
-                          type="button"
-                          className="px-3.5 py-2 text-xs font-medium border"
-                          style={{
-                            borderRadius: controlRadius,
-                            borderColor: borderCol
-                          }}
-                        >
-                          Dokumentasi
-                        </button>
-                      </div>
+                      {customBanner && (
+                        <div className="md:col-span-5">
+                          <div
+                            className="h-32 w-full overflow-hidden border"
+                            style={{ borderRadius: controlRadius, borderColor: borderCol }}
+                          >
+                            <img
+                              src={customBanner}
+                              alt="Banner Hero"
+                              className="w-full h-full object-cover"
+                            />
+                          </div>
+                        </div>
+                      )}
                     </div>
                   )}
 
@@ -597,6 +688,7 @@ export function AppWorkspaceCanvas({
         appName={blueprint.projectName}
         appVersion={blueprint.appVersion}
         organizationText={blueprint.organizationName}
+        customLogoUrl={customLogo}
         variant={isDark ? 'dark' : 'light'}
         compact
       />

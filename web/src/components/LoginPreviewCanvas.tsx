@@ -38,7 +38,6 @@ function ArchitecturalIllustration({
       className="w-full max-w-[330px] h-auto select-none"
       aria-label="Ilustrasi Arsitektur Sistem"
     >
-      {/* Soft shadow base */}
       <ellipse
         cx="180"
         cy="192"
@@ -46,7 +45,6 @@ function ArchitecturalIllustration({
         ry="10"
         fill={isDark ? 'rgba(0,0,0,0.35)' : 'rgba(15, 23, 42, 0.06)'}
       />
-      {/* Back glass window card */}
       <rect
         x="42"
         y="26"
@@ -57,7 +55,6 @@ function ArchitecturalIllustration({
         stroke={isDark ? '#334155' : '#DCE6F2'}
         strokeWidth="1.5"
       />
-      {/* Window header dots */}
       <circle cx="58" cy="40" r="3.5" fill={primary} />
       <circle cx="70" cy="40" r="3.5" fill={accent} />
       <circle cx="82" cy="40" r="3.5" fill={secondary} />
@@ -69,7 +66,6 @@ function ArchitecturalIllustration({
         stroke={isDark ? '#334155' : '#EEF2F6'}
         strokeWidth="1.5"
       />
-      {/* Structural columns inside window */}
       <rect
         x="58"
         y="66"
@@ -105,8 +101,6 @@ function ArchitecturalIllustration({
         fill={accent}
         fillOpacity={isDark ? '0.24' : '0.16'}
       />
-
-      {/* Foreground floating SSO Verification Card */}
       <rect
         x="174"
         y="74"
@@ -162,7 +156,7 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
   const [passwordValue, setPasswordValue] = useState('••••••••••••');
   const [totpDigits, setTotpDigits] = useState(['4', '8', '2', '9', '1', '5']);
 
-  const { palette, shape, authSchema, typography, selectedLandmark } = blueprint;
+  const { palette, shape, authSchema, typography, selectedLandmark, brandAssets } = blueprint;
   const isDark = shape.themeMode === 'dark';
 
   const methods = authSchema.authMethods || [];
@@ -200,6 +194,9 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
   const inputBg = isDark ? '#1E293B' : '#EEF3F9';
 
   const isSplit = authSchema.layoutVariant !== 'centered-card';
+  const customLogo = brandAssets?.logoDataUrl;
+  const customFavicon = brandAssets?.faviconDataUrl || customLogo;
+  const customBanner = brandAssets?.bannerDataUrl;
 
   return (
     <div
@@ -209,6 +206,44 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
         fontFamily: `'${typography.bodyFont || 'Inter'}', sans-serif`
       }}
     >
+      {/* Browser Tab & Favicon Live Preview Strip */}
+      <div
+        className={`w-full h-9 px-3 flex items-center justify-between border-b text-[11px] select-none ${
+          isDark
+            ? 'bg-slate-900/90 border-slate-800 text-slate-300'
+            : 'bg-zinc-100/90 border-zinc-200/90 text-zinc-600'
+        }`}
+      >
+        <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 mr-1">
+            <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-slate-700" />
+            <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-slate-700" />
+            <span className="w-2.5 h-2.5 rounded-full bg-zinc-300 dark:bg-slate-700" />
+          </div>
+          <div
+            className={`inline-flex items-center gap-2 px-3 py-1 rounded-t-md border-t border-x text-[11px] font-medium ${
+              isDark
+                ? 'bg-slate-950 border-slate-800 text-slate-200'
+                : 'bg-white border-zinc-200 text-zinc-800'
+            }`}
+          >
+            {customFavicon ? (
+              <img
+                src={customFavicon}
+                alt="Favicon Preview"
+                className="w-3.5 h-3.5 object-contain rounded-2xs shrink-0"
+              />
+            ) : (
+              <WangunLogo size={14} />
+            )}
+            <span className="truncate max-w-[200px]">{blueprint.projectName} — Login</span>
+          </div>
+        </div>
+        <span className="font-mono text-[10px] opacity-75">
+          {brandAssets?.faviconName ? `Favicon: ${brandAssets.faviconName}` : 'Favicon 16×16 Preview'}
+        </span>
+      </div>
+
       {/* Main Centered Login Card */}
       <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
         <div
@@ -224,7 +259,6 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
               : '0 20px 45px -15px rgba(15, 23, 42, 0.08)'
           }}
         >
-          {/* Optional Top 3-Color Accent Bar */}
           {authSchema.showTopAccentBar && (
             <div
               className="w-full h-1.5"
@@ -235,7 +269,7 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
           )}
 
           <div className={`grid grid-cols-1 ${isSplit ? 'md:grid-cols-12 min-h-[500px]' : ''}`}>
-            {/* LEFT PANEL (Only in Split Layout) */}
+            {/* LEFT PANEL */}
             {isSplit && (
               <div
                 className="md:col-span-6 p-8 sm:p-10 flex flex-col justify-between"
@@ -294,9 +328,20 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                   </p>
                 </div>
 
-                {/* Visual Area */}
+                {/* Visual Area: Custom Uploaded Banner, Landmark Photo, Minimal Type, or Vector */}
                 <div className="my-4 flex items-center justify-center">
-                  {authSchema.visualType === 'landmark-photo' ? (
+                  {(authSchema.visualType === 'custom-banner' || customBanner) && customBanner ? (
+                    <div
+                      className="w-full max-w-[330px] h-[205px] overflow-hidden border shadow-sm bg-white/50"
+                      style={{ borderRadius: controlRadius, borderColor: borderCol }}
+                    >
+                      <img
+                        src={customBanner}
+                        alt="Banner Aplikasi Kustom"
+                        className="w-full h-full object-cover"
+                      />
+                    </div>
+                  ) : authSchema.visualType === 'landmark-photo' ? (
                     <div
                       className="w-full max-w-[320px] h-[200px] overflow-hidden border shadow-sm"
                       style={{ borderRadius: controlRadius, borderColor: borderCol }}
@@ -339,9 +384,17 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
 
             {/* RIGHT PANEL: Form Login */}
             <div className={`${isSplit ? 'md:col-span-6' : ''} p-8 sm:p-10 flex flex-col justify-center`}>
-              {/* Brand Identity */}
+              {/* Brand Identity (Custom Uploaded Logo or Default Mark) */}
               <div className="flex items-center gap-3 mb-6">
-                <WangunLogo size={34} />
+                {customLogo ? (
+                  <img
+                    src={customLogo}
+                    alt={`${blueprint.projectName} Logo`}
+                    className="w-9 h-9 object-contain rounded-md shrink-0"
+                  />
+                ) : (
+                  <WangunLogo size={34} />
+                )}
                 <div className="leading-tight">
                   <div
                     className="text-xs sm:text-sm font-extrabold tracking-tight"
@@ -547,7 +600,6 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                   </div>
                 )}
 
-                {/* Divider "atau" */}
                 {(hasSso || hasOAuthGoogle || hasOAuthGithub) && (
                   <div className="relative flex items-center justify-center my-1.5">
                     <div className="border-t w-full" style={{ borderColor: borderCol }} />
@@ -561,7 +613,6 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                   </div>
                 )}
 
-                {/* Secondary SSO Button */}
                 {hasSso && (
                   <button
                     type="button"
@@ -587,7 +638,6 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                   </button>
                 )}
 
-                {/* OAuth Buttons */}
                 {(hasOAuthGoogle || hasOAuthGithub) && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
                     {hasOAuthGoogle && (
@@ -631,6 +681,7 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
         appName={blueprint.projectName}
         appVersion={blueprint.appVersion}
         organizationText={blueprint.organizationName}
+        customLogoUrl={customLogo}
         variant={isDark ? 'dark' : 'light'}
         compact
       />

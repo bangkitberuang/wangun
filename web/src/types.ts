@@ -137,9 +137,18 @@ export interface AuthSchemaConfig {
   heroTitle: string;
   heroSubtitle: string;
   layoutVariant: 'split-card' | 'centered-card';
-  visualType: 'architectural-vector' | 'landmark-photo' | 'minimal-typography';
+  visualType: 'architectural-vector' | 'custom-banner' | 'landmark-photo' | 'minimal-typography';
   showBatikPattern: boolean;
   showTopAccentBar: boolean;
+}
+
+export interface BrandAssetsConfig {
+  logoDataUrl: string | null;
+  logoName: string | null;
+  faviconDataUrl: string | null;
+  faviconName: string | null;
+  bannerDataUrl: string | null;
+  bannerName: string | null;
 }
 
 export interface BlueprintPayload {
@@ -150,6 +159,7 @@ export interface BlueprintPayload {
   organizationName: string;
   stack: string;
   selectedLibraries: string[];
+  brandAssets: BrandAssetsConfig;
   style: UiStyleItem;
   palette: ColorPaletteItem;
   typography: TypographyItem;

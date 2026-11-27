@@ -3,6 +3,16 @@ import path from 'node:path';
 
 const SAFE_PROJECT_NAME_RE = /^[a-zA-Z0-9._-]+$/;
 
+const ALLOWED_IMAGE_MIMES = {
+  'image/png': 'png',
+  'image/jpeg': 'jpg',
+  'image/jpg': 'jpg',
+  'image/webp': 'webp',
+  'image/svg+xml': 'svg',
+  'image/x-icon': 'ico',
+  'image/vnd.microsoft.icon': 'ico'
+};
+
 export class BlueprintService {
   constructor({ workspaceRoot, dataDir }) {
     this.workspaceRoot = path.resolve(workspaceRoot);
@@ -59,6 +69,37 @@ export class BlueprintService {
     return { slug: trimmed, projectDir: resolved };
   }
 
+  saveDataUrlAsset(assetsDir, slotName, dataUrl) {
+    if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) {
+      return null;
+    }
+    const match = dataUrl.match(/^data:([a-zA-Z0-9.+/-]+);base64,(.+)$/);
+    if (!match) {
+      throw new Error(`Format file ${slotName} tidak valid.`);
+    }
+    const mime = match[1].toLowerCase();
+    const base64Data = match[2];
+    const ext = ALLOWED_IMAGE_MIMES[mime];
+    if (!ext) {
+      throw new Error(`Tipe file ${mime} pada ${slotName} tidak didukung (gunakan PNG, SVG, WebP, JPG, atau ICO).`);
+    }
+    const buffer = Buffer.from(base64Data, 'base64');
+    if (buffer.length > 5 * 1024 * 1024) {
+      throw new Error(`Ukuran file ${slotName} melebihi batas 5 MB.`);
+    }
+    fs.mkdirSync(assetsDir, { recursive: true });
+    const filename = `${slotName}.${ext}`;
+    const fullPath = path.join(assetsDir, filename);
+    fs.writeFileSync(fullPath, buffer);
+    return {
+      filename,
+      fullPath,
+      relativePath: `design-system/assets/${filename}`,
+      mime,
+      sizeBytes: buffer.length
+    };
+  }
+
   generateTokensCss(bp) {
     const p = bp.palette || {};
     const t = bp.typography || {};
@@ -96,7 +137,7 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
 `;
   }
 
-  generateMasterMarkdown(bp) {
+  generateMasterMarkdown(bp, savedAssets = {}) {
     const p = bp.palette || {};
     const t = bp.typography || {};
     const s = bp.shape || {};
@@ -117,10 +158,22 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
 
     const enabledBlocks = blocks.filter((b) => b.enabled !== false);
 
+    const logoLine = savedAssets.logo
+      ? `\`/workspace/${bp.targetProject}/${savedAssets.logo.relativePath}\` (Uploaded: \`${bp.brandAssets?.logoName || savedAssets.logo.filename}\`)`
+      : 'Menggunakan mark geometris default (belum ada file logo kustom diunggah)';
+    const faviconLine = savedAssets.favicon
+      ? `\`/workspace/${bp.targetProject}/${savedAssets.favicon.relativePath}\` (Uploaded: \`${bp.brandAssets?.faviconName || savedAssets.favicon.filename}\`)`
+      : 'Menggunakan favicon SVG default (belum ada file favicon kustom diunggah)';
+    const bannerLine = savedAssets.banner
+      ? `\`/workspace/${bp.targetProject}/${savedAssets.banner.relativePath}\` (Uploaded: \`${bp.brandAssets?.bannerName || savedAssets.banner.filename}\`)`
+      : auth.visualType === 'landmark-photo'
+      ? `Landmark Jawa Barat (\`/workspace/karakter-jabar/landmarks/${bp.selectedLandmark || '20-jabar-gedung-sate-depan-siang.jpg'}\`)`
+      : 'Ilustrasi Vektor Arsitektural Sistem';
+
     return `# MASTER DESIGN CONTRACT — ${bp.projectName || bp.targetProject}
 
 > **Kontrak Desain WANGUN**
-> Seluruh spesifikasi warna, tipografi, bentuk komponen, skema login, dan susunan blok WYSIWYG di bawah ini mengikat implementasi UI aplikasi.
+> Seluruh spesifikasi aset brand (logo, favicon, banner), warna, tipografi, bentuk komponen, skema login, dan susunan blok WYSIWYG di bawah ini mengikat implementasi UI aplikasi.
 
 - **Direktori Proyek:** \`/workspace/${bp.targetProject}\`
 - **Nama Aplikasi:** **${bp.projectName || bp.targetProject}**
@@ -130,12 +183,19 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
 
 ---
 
-## 1. Pustaka UI yang Digunakan (${libs.length} Pustaka)
+## 1. Aset Identitas Brand (Logo, Favicon & Banner)
+- **Logo Aplikasi:** ${logoLine}
+- **Favicon (\`16x16\` / \`32x32\` / \`64x64\`):** ${faviconLine}
+- **Banner / Hero Visual:** ${bannerLine}
+
+---
+
+## 2. Pustaka UI yang Digunakan (${libs.length} Pustaka)
 ${libs.length > 0 ? libs.map((id) => `- \`${id}\``).join('\n') : '- `lucide-icons`\n- `radix-ui`'}
 
 ---
 
-## 2. Karakter Gaya & Dimensi Bentuk
+## 3. Karakter Gaya & Dimensi Bentuk
 - **Gaya UI:** **${st.name || 'Clean Architectural UI'}** (\`${st.id || 'clean-ui'}\`)
 - **Radius Kartu (\`--radius-card\`):** \`${s.borderRadius ?? 16}px\`
 - **Radius Kontrol/Input (\`--radius-control\`):** \`${Math.max(6, Math.round((s.borderRadius ?? 16) * 0.6))}px\`
@@ -144,7 +204,7 @@ ${libs.length > 0 ? libs.map((id) => `- \`${id}\``).join('\n') : '- `lucide-icon
 
 ---
 
-## 3. Token Warna (\`${p.productType || 'Custom'}\`)
+## 4. Token Warna (\`${p.productType || 'Custom'}\`)
 | Peran Token | Hex | Variabel CSS |
 | :--- | :--- | :--- |
 | **Primary** | \`${p.primary || '#1D63DC'}\` | \`var(--color-primary)\` |
@@ -158,13 +218,13 @@ ${libs.length > 0 ? libs.map((id) => `- \`${id}\``).join('\n') : '- `lucide-icon
 
 ---
 
-## 4. Tipografi (\`${t.name || 'Modern Sans'}\`)
+## 5. Tipografi (\`${t.name || 'Modern Sans'}\`)
 - **Heading Font:** \`${t.headingFont || 'Plus Jakarta Sans'}\`
 - **Body Font:** \`${t.bodyFont || 'Inter'}\`
 
 ---
 
-## 5. Skema Login & Autentikasi
+## 6. Skema Login & Autentikasi
 - **Kategori Akses:** **${auth.scope === 'internal' ? 'Internal (Wajib SSO)' : 'Umum / Publik'}**
 - **Tata Letak Login:** \`${auth.layoutVariant || 'split-card'}\` (${auth.presetName || 'Custom Auth'})
 - **Judul Sapaan:** \`${auth.greetingTitle || 'Selamat Datang'}\` — *"${auth.greetingSubtitle || 'Silakan masuk untuk melanjutkan'}"*
@@ -175,7 +235,7 @@ ${(auth.authMethods || ['credentials', 'sso_primary']).map((m) => `  - [x] **${a
 
 ---
 
-## 6. Struktur Tata Letak WYSIWYG (Grid 12 Kolom)
+## 7. Struktur Tata Letak WYSIWYG (Grid 12 Kolom)
 ${enabledBlocks
   .map(
     (b, idx) =>
@@ -185,7 +245,7 @@ ${enabledBlocks
 
 ---
 
-## 7. Standar Footer Ekosistem
+## 8. Standar Footer Ekosistem
 - Menyertakan footer aplikasi dengan versi dan badge **\`[BANGKIT] Beruang Ecosystem\`**.
 `;
   }
@@ -196,11 +256,30 @@ ${enabledBlocks
     }
     const { slug, projectDir } = this.validateTargetProject(blueprintPayload.targetProject);
     const designSystemDir = path.join(projectDir, 'design-system');
+    const assetsDir = path.join(designSystemDir, 'assets');
     fs.mkdirSync(designSystemDir, { recursive: true });
+
+    const brandAssets = blueprintPayload.brandAssets || {};
+    const savedAssets = {};
+
+    if (brandAssets.logoDataUrl) {
+      savedAssets.logo = this.saveDataUrlAsset(assetsDir, 'logo', brandAssets.logoDataUrl);
+    }
+    if (brandAssets.faviconDataUrl) {
+      savedAssets.favicon = this.saveDataUrlAsset(assetsDir, 'favicon', brandAssets.faviconDataUrl);
+    }
+    if (brandAssets.bannerDataUrl) {
+      savedAssets.banner = this.saveDataUrlAsset(assetsDir, 'banner', brandAssets.bannerDataUrl);
+    }
 
     const enriched = {
       ...blueprintPayload,
       targetProject: slug,
+      savedAssetPaths: {
+        logo: savedAssets.logo?.relativePath || null,
+        favicon: savedAssets.favicon?.relativePath || null,
+        banner: savedAssets.banner?.relativePath || null
+      },
       updatedAt: new Date().toISOString()
     };
 
@@ -208,7 +287,7 @@ ${enabledBlocks
     const tokensCssPath = path.join(designSystemDir, 'tokens.css');
     const jsonPath = path.join(designSystemDir, 'ui-blueprint.json');
 
-    const masterMd = this.generateMasterMarkdown(enriched);
+    const masterMd = this.generateMasterMarkdown(enriched, savedAssets);
     const tokensCss = this.generateTokensCss(enriched);
 
     fs.writeFileSync(masterMdPath, masterMd, 'utf8');
@@ -224,6 +303,7 @@ ${enabledBlocks
       paletteName: enriched.palette?.productType || 'Civic Blue',
       authScope: enriched.authSchema?.scope || 'internal',
       authPresetName: enriched.authSchema?.presetName || 'Internal SSO',
+      savedAssetPaths: enriched.savedAssetPaths,
       updatedAt: enriched.updatedAt,
       masterMdPath,
       tokensCssPath,
@@ -238,7 +318,8 @@ ${enabledBlocks
       files: {
         masterMdPath,
         tokensCssPath,
-        jsonPath
+        jsonPath,
+        assets: enriched.savedAssetPaths
       },
       masterMd,
       tokensCss

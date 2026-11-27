@@ -13,7 +13,7 @@ export function createApp({ catalogService, blueprintService, karakterJabarDir, 
     next();
   });
 
-  app.use(express.json({ limit: '2mb' }));
+  app.use(express.json({ limit: '15mb' }));
 
   app.get('/api/health', (_req, res) => {
     const catalog = catalogService.loadCatalog();
@@ -53,7 +53,13 @@ export function createApp({ catalogService, blueprintService, karakterJabarDir, 
   app.post('/api/blueprints/preview', (req, res) => {
     try {
       const payload = req.body || {};
-      const masterMd = blueprintService.generateMasterMarkdown(payload);
+      const brand = payload.brandAssets || {};
+      const previewAssets = {
+        logo: brand.logoDataUrl ? { relativePath: 'design-system/assets/logo.png', filename: brand.logoName || 'logo.png' } : null,
+        favicon: brand.faviconDataUrl ? { relativePath: 'design-system/assets/favicon.png', filename: brand.faviconName || 'favicon.png' } : null,
+        banner: brand.bannerDataUrl ? { relativePath: 'design-system/assets/banner.png', filename: brand.bannerName || 'banner.png' } : null
+      };
+      const masterMd = blueprintService.generateMasterMarkdown(payload, previewAssets);
       const tokensCss = blueprintService.generateTokensCss(payload);
       return res.json({ ok: true, masterMd, tokensCss });
     } catch (err) {

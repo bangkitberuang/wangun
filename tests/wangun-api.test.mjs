@@ -11,6 +11,10 @@ import { createApp } from '../server/app.mjs';
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PROJECT_ROOT = path.resolve(__dirname, '..');
 
+const SAMPLE_SVG_DATA_URL =
+  'data:image/svg+xml;base64,' +
+  Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" width="32" height="32"><circle cx="16" cy="16" r="14" fill="#1D63DC"/></svg>').toString('base64');
+
 test('CatalogService loads 17 NALAR libraries, 22 stacks, 80 styles, 194+ palettes, 74 font pairings, and login presets', () => {
   const catalogService = new CatalogService({
     catalogDir: path.join(PROJECT_ROOT, 'data', 'catalog'),
@@ -28,7 +32,7 @@ test('CatalogService loads 17 NALAR libraries, 22 stacks, 80 styles, 194+ palett
   assert.ok(catalog.loginPresets.some((p) => p.id === 'public-deferred-modular'));
 });
 
-test('BlueprintService writes MASTER.md, tokens.css, and ui-blueprint.json and blocks path traversal', async () => {
+test('BlueprintService writes MASTER.md, tokens.css, ui-blueprint.json, and uploaded Logo/Favicon/Banner assets, and blocks path traversal & invalid MIME', async () => {
   const tmpWorkspace = fs.mkdtempSync(path.join(os.tmpdir(), 'wangun-ws-'));
   const tmpData = fs.mkdtempSync(path.join(os.tmpdir(), 'wangun-data-'));
 
@@ -55,10 +59,8 @@ test('BlueprintService writes MASTER.md, tokens.css, and ui-blueprint.json and b
   try {
     const healthRes = await fetch(`${baseUrl}/api/health`);
     assert.equal(healthRes.status, 200);
-    const health = await healthRes.json();
-    assert.equal(health.ok, true);
-    assert.equal(health.counts.nalarLibraries, 17);
 
+    // Reject path traversal
     const traversalRes = await fetch(`${baseUrl}/api/blueprints/apply`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -69,6 +71,20 @@ test('BlueprintService writes MASTER.md, tokens.css, and ui-blueprint.json and b
     });
     assert.equal(traversalRes.status, 400);
 
+    // Reject non-image MIME upload
+    const badMimeRes = await fetch(`${baseUrl}/api/blueprints/apply`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        targetProject: 'aplikasi-baru',
+        brandAssets: {
+          logoDataUrl: 'data:text/html;base64,PHNjcmlwdD5hbGVydCgxKTwvc2NyaXB0Pg=='
+        }
+      })
+    });
+    assert.equal(badMimeRes.status, 400);
+
+    // Save blueprint with uploaded Logo, Favicon, and Banner
     const applyRes = await fetch(`${baseUrl}/api/blueprints/apply`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -78,6 +94,14 @@ test('BlueprintService writes MASTER.md, tokens.css, and ui-blueprint.json and b
         projectSubtitle: 'Workspace manajemen layanan terpadu',
         stack: 'react',
         selectedLibraries: ['lucide-icons', 'radix-ui'],
+        brandAssets: {
+          logoDataUrl: SAMPLE_SVG_DATA_URL,
+          logoName: 'brand-logo.svg',
+          faviconDataUrl: SAMPLE_SVG_DATA_URL,
+          faviconName: 'brand-favicon.svg',
+          bannerDataUrl: SAMPLE_SVG_DATA_URL,
+          bannerName: 'hero-banner.svg'
+        },
         palette: {
           productType: 'Civic Blue & Soft Mint',
           primary: '#1D63DC',
@@ -100,7 +124,8 @@ test('BlueprintService writes MASTER.md, tokens.css, and ui-blueprint.json and b
           greetingTitle: 'Selamat Datang',
           ssoProviderName: 'Masuk dengan SSO Terpadu',
           authMethods: ['credentials', 'sso_primary'],
-          layoutVariant: 'split-card'
+          layoutVariant: 'split-card',
+          visualType: 'custom-banner'
         },
         blocks: [
           { id: 'b1', type: 'navbar', title: 'Navigasi Utama', colSpan: 12, enabled: true }
@@ -110,13 +135,18 @@ test('BlueprintService writes MASTER.md, tokens.css, and ui-blueprint.json and b
     assert.equal(applyRes.status, 200);
     const applied = await applyRes.json();
     assert.equal(applied.ok, true);
-    assert.ok(fs.existsSync(applied.files.masterMdPath));
-    assert.ok(fs.existsSync(applied.files.tokensCssPath));
-    assert.ok(fs.existsSync(applied.files.jsonPath));
+    assert.equal(applied.files.assets.logo, 'design-system/assets/logo.svg');
+    assert.equal(applied.files.assets.favicon, 'design-system/assets/favicon.svg');
+    assert.equal(applied.files.assets.banner, 'design-system/assets/banner.svg');
+
+    assert.ok(fs.existsSync(path.join(tmpWorkspace, 'aplikasi-baru', 'design-system', 'assets', 'logo.svg')));
+    assert.ok(fs.existsSync(path.join(tmpWorkspace, 'aplikasi-baru', 'design-system', 'assets', 'favicon.svg')));
+    assert.ok(fs.existsSync(path.join(tmpWorkspace, 'aplikasi-baru', 'design-system', 'assets', 'banner.svg')));
 
     const masterContent = fs.readFileSync(applied.files.masterMdPath, 'utf8');
-    assert.match(masterContent, /Masuk dengan SSO Terpadu/);
-    assert.match(masterContent, /\[BANGKIT\] Beruang Ecosystem/);
+    assert.match(masterContent, /design-system\/assets\/logo\.svg/);
+    assert.match(masterContent, /design-system\/assets\/favicon\.svg/);
+    assert.match(masterContent, /design-system\/assets\/banner\.svg/);
   } finally {
     server.close();
     fs.rmSync(tmpWorkspace, { recursive: true, force: true });

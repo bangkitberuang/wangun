@@ -7,7 +7,9 @@ import {
   Sun,
   Moon,
   Search,
-  Copy
+  Copy,
+  Upload,
+  X
 } from 'lucide-react';
 import {
   BlueprintPayload,
@@ -110,6 +112,14 @@ export function App() {
     organizationName: 'Bangkit Beruang Ecosystem',
     stack: 'react',
     selectedLibraries: ['lucide-icons', 'radix-ui', 'chakra-ui'],
+    brandAssets: {
+      logoDataUrl: null,
+      logoName: null,
+      faviconDataUrl: null,
+      faviconName: null,
+      bannerDataUrl: null,
+      bannerName: null
+    },
     style: {
       id: 'minimalism-and-swiss-style',
       no: 1,
@@ -215,6 +225,55 @@ export function App() {
       })
       .catch(() => {});
   }, [blueprint]);
+
+  const handleAssetFileChange = (
+    slot: 'logo' | 'favicon' | 'banner',
+    e: React.ChangeEvent<HTMLInputElement>
+  ) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (file.size > 5 * 1024 * 1024) {
+      setSaveStatus({
+        loading: false,
+        message: null,
+        error: `Ukuran file ${file.name} melebihi batas 5 MB.`
+      });
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : null;
+      if (!dataUrl) return;
+      setBlueprint((prev) => ({
+        ...prev,
+        brandAssets: {
+          ...prev.brandAssets,
+          [`${slot}DataUrl`]: dataUrl,
+          [`${slot}Name`]: file.name
+        },
+        authSchema:
+          slot === 'banner'
+            ? { ...prev.authSchema, visualType: 'custom-banner' }
+            : prev.authSchema
+      }));
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const clearAssetSlot = (slot: 'logo' | 'favicon' | 'banner') => {
+    setBlueprint((prev) => ({
+      ...prev,
+      brandAssets: {
+        ...prev.brandAssets,
+        [`${slot}DataUrl`]: null,
+        [`${slot}Name`]: null
+      },
+      authSchema:
+        slot === 'banner' && prev.authSchema.visualType === 'custom-banner'
+          ? { ...prev.authSchema, visualType: 'architectural-vector' }
+          : prev.authSchema
+    }));
+  };
 
   const filteredPalettes = useMemo(() => {
     if (!catalog) return [];
@@ -441,7 +500,6 @@ export function App() {
     <div className="min-h-screen flex flex-col bg-white text-zinc-900">
       {/* QUIET ARCHITECTURAL TOP STUDIO BAR */}
       <header className="sticky top-0 z-30 h-13 border-b border-zinc-200 bg-white px-4 flex items-center justify-between gap-4">
-        {/* Left: WANGUN Brand + Target Workspace Input */}
         <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <WangunLogo size={24} />
@@ -483,7 +541,7 @@ export function App() {
           )}
         </div>
 
-        {/* Center: Clean Segmented Mode Control (No numbers, no decorative icons) */}
+        {/* Center Segmented Mode Control */}
         <div className="flex items-center bg-zinc-100 p-0.5 rounded-lg border border-zinc-200/80">
           {[
             { id: 'login', label: 'Layar Login' },
@@ -505,7 +563,7 @@ export function App() {
           ))}
         </div>
 
-        {/* Right: Viewport + Light/Dark Artboard + Single Primary Save Button */}
+        {/* Right Controls */}
         <div className="flex items-center gap-2">
           <div className="hidden md:flex items-center bg-zinc-100 border border-zinc-200/80 rounded-md p-0.5">
             {[
@@ -570,11 +628,11 @@ export function App() {
         </div>
       </header>
 
-      {/* 3-COLUMN STUDIO BODY (Fixed 280px/300px sidebars + expansive flex-1 center canvas like Figma/Framer) */}
+      {/* 3-COLUMN STUDIO BODY */}
       <div className="flex-1 flex flex-col lg:flex-row min-h-[calc(100vh-96px)]">
-        {/* LEFT SIDEBAR: STRUCTURE, LOGIN SCHEMA & BLOCKS */}
-        <aside className="w-full lg:w-[290px] shrink-0 border-r border-zinc-200 bg-white overflow-y-auto max-h-[calc(100vh-96px)] divide-y divide-zinc-200">
-          {/* Section 1: Identitas Proyek */}
+        {/* LEFT SIDEBAR */}
+        <aside className="w-full lg:w-[295px] shrink-0 border-r border-zinc-200 bg-white overflow-y-auto max-h-[calc(100vh-96px)] divide-y divide-zinc-200">
+          {/* Section 1: Identitas Proyek & Stack */}
           <div className="p-4 space-y-3">
             <div className="text-xs font-bold text-zinc-900">Proyek & Stack</div>
             <div>
@@ -624,6 +682,140 @@ export function App() {
             </div>
           </div>
 
+          {/* Section 1B: Upload Aset Brand (Logo, Favicon, Banner) */}
+          <div className="p-4 space-y-2.5">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-zinc-900">
+                Aset Brand (Logo, Favicon, Banner)
+              </span>
+            </div>
+            <div className="grid grid-cols-3 gap-2">
+              {/* Slot 1: Logo */}
+              <div className="border border-zinc-200 rounded-md p-2 bg-zinc-50/70 flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-semibold text-zinc-700">Logo</span>
+                  {blueprint.brandAssets.logoDataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => clearAssetSlot('logo')}
+                      title="Hapus Logo"
+                      className="text-zinc-400 hover:text-red-600"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+                {blueprint.brandAssets.logoDataUrl ? (
+                  <div className="h-10 flex items-center justify-center bg-white rounded border border-zinc-200/80 p-1 mb-1">
+                    <img
+                      src={blueprint.brandAssets.logoDataUrl}
+                      alt="Logo Preview"
+                      className="max-h-full max-w-full object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-10 flex items-center justify-center border border-dashed border-zinc-300 rounded text-[10px] text-zinc-400 mb-1">
+                    SVG / PNG
+                  </div>
+                )}
+                <label className="w-full py-1 px-1.5 rounded bg-white hover:bg-zinc-100 border border-zinc-200 text-[10px] font-semibold text-zinc-700 flex items-center justify-center gap-1 cursor-pointer">
+                  <Upload className="w-2.5 h-2.5" />
+                  <span>Upload</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/svg+xml,image/webp,image/jpeg"
+                    onChange={(e) => handleAssetFileChange('logo', e)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              {/* Slot 2: Favicon */}
+              <div className="border border-zinc-200 rounded-md p-2 bg-zinc-50/70 flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-semibold text-zinc-700">Favicon</span>
+                  {blueprint.brandAssets.faviconDataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => clearAssetSlot('favicon')}
+                      title="Hapus Favicon"
+                      className="text-zinc-400 hover:text-red-600"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+                {blueprint.brandAssets.faviconDataUrl ? (
+                  <div className="h-10 flex items-center justify-center bg-white rounded border border-zinc-200/80 p-1 mb-1">
+                    <img
+                      src={blueprint.brandAssets.faviconDataUrl}
+                      alt="Favicon Preview"
+                      className="w-5 h-5 object-contain"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-10 flex items-center justify-center border border-dashed border-zinc-300 rounded text-[10px] text-zinc-400 mb-1">
+                    16×16 / ICO
+                  </div>
+                )}
+                <label className="w-full py-1 px-1.5 rounded bg-white hover:bg-zinc-100 border border-zinc-200 text-[10px] font-semibold text-zinc-700 flex items-center justify-center gap-1 cursor-pointer">
+                  <Upload className="w-2.5 h-2.5" />
+                  <span>Upload</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/svg+xml,image/x-icon,image/vnd.microsoft.icon,image/webp"
+                    onChange={(e) => handleAssetFileChange('favicon', e)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+
+              {/* Slot 3: Banner */}
+              <div className="border border-zinc-200 rounded-md p-2 bg-zinc-50/70 flex flex-col justify-between">
+                <div className="flex items-center justify-between mb-1">
+                  <span className="text-[10px] font-semibold text-zinc-700">Banner</span>
+                  {blueprint.brandAssets.bannerDataUrl && (
+                    <button
+                      type="button"
+                      onClick={() => clearAssetSlot('banner')}
+                      title="Hapus Banner"
+                      className="text-zinc-400 hover:text-red-600"
+                    >
+                      <X className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+                {blueprint.brandAssets.bannerDataUrl ? (
+                  <div className="h-10 flex items-center justify-center bg-white rounded border border-zinc-200/80 overflow-hidden mb-1">
+                    <img
+                      src={blueprint.brandAssets.bannerDataUrl}
+                      alt="Banner Preview"
+                      className="w-full h-full object-cover"
+                    />
+                  </div>
+                ) : (
+                  <div className="h-10 flex items-center justify-center border border-dashed border-zinc-300 rounded text-[10px] text-zinc-400 mb-1">
+                    Hero / Cover
+                  </div>
+                )}
+                <label className="w-full py-1 px-1.5 rounded bg-white hover:bg-zinc-100 border border-zinc-200 text-[10px] font-semibold text-zinc-700 flex items-center justify-center gap-1 cursor-pointer">
+                  <Upload className="w-2.5 h-2.5" />
+                  <span>Upload</span>
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp,image/svg+xml"
+                    onChange={(e) => handleAssetFileChange('banner', e)}
+                    className="hidden"
+                  />
+                </label>
+              </div>
+            </div>
+            <p className="text-[11px] text-zinc-500 leading-snug">
+              Aset yang diunggah otomatis tampil di kanvas dan disimpan ke{' '}
+              <code className="text-zinc-700 font-mono">design-system/assets/</code>.
+            </p>
+          </div>
+
           {/* Section 2: Skema Login & Autentikasi */}
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -666,7 +858,6 @@ export function App() {
               </div>
             </div>
 
-            {/* Clean List of Login Presets (No shouty uppercase green badges) */}
             <div className="space-y-1">
               {(catalog?.loginPresets || []).map((preset) => {
                 const active = blueprint.authSchema.presetId === preset.id;
@@ -697,7 +888,6 @@ export function App() {
               })}
             </div>
 
-            {/* Auth Methods Checkboxes */}
             <div className="pt-1 space-y-1.5">
               <div className="text-[11px] font-medium text-zinc-500">Metode Autentikasi Aktif</div>
               {AUTH_METHOD_OPTIONS.map((opt) => {
@@ -719,7 +909,6 @@ export function App() {
               })}
             </div>
 
-            {/* Layout & Visual Style of Login Card */}
             <div className="pt-2 border-t border-zinc-100 space-y-2">
               <div className="grid grid-cols-2 gap-2">
                 <div>
@@ -761,6 +950,7 @@ export function App() {
                     className="w-full px-2 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-800"
                   >
                     <option value="architectural-vector">Vektor Sistem</option>
+                    <option value="custom-banner">Banner Unggahan</option>
                     <option value="landmark-photo">Ilustrasi Landmark</option>
                     <option value="minimal-typography">Tipografi Minimal</option>
                   </select>
@@ -861,7 +1051,7 @@ export function App() {
           </div>
         </aside>
 
-        {/* CENTER ARTBOARD: DOT-GRID ARCHITECTURAL DRAFTING TABLE */}
+        {/* CENTER ARTBOARD */}
         <main className="flex-1 min-w-0 bg-studio-canvas p-5 sm:p-8 overflow-y-auto max-h-[calc(100vh-96px)] flex flex-col items-center justify-start">
           <div
             className={`w-full ${viewportWidthClass} rounded-xl overflow-hidden shadow-lg border border-zinc-300/80 bg-white transition-all duration-200`}
@@ -936,9 +1126,8 @@ export function App() {
           </div>
         </main>
 
-        {/* RIGHT SIDEBAR: CLEAN PROPERTY INSPECTOR (PALETTE, SHAPE/FONT, STYLE, LIBRARIES) */}
+        {/* RIGHT SIDEBAR */}
         <aside className="w-full lg:w-[300px] shrink-0 border-l border-zinc-200 bg-white overflow-y-auto max-h-[calc(100vh-96px)] flex flex-col">
-          {/* Clean Horizontal Tab Bar */}
           <div className="grid grid-cols-4 border-b border-zinc-200 bg-zinc-50/60 text-xs font-semibold">
             {[
               { id: 'palette', label: 'Warna' },
@@ -961,7 +1150,6 @@ export function App() {
             ))}
           </div>
 
-          {/* TAB 1: WARNA (HEX TUNER + 196 PALETTES) */}
           {inspectorTab === 'palette' && (
             <div className="divide-y divide-zinc-200">
               <div className="p-4 space-y-2.5">
@@ -1055,7 +1243,6 @@ export function App() {
             </div>
           )}
 
-          {/* TAB 2: BENTUK & TIPOGRAFI */}
           {inspectorTab === 'shape' && (
             <div className="divide-y divide-zinc-200">
               <div className="p-4 space-y-4">
@@ -1182,7 +1369,6 @@ export function App() {
             </div>
           )}
 
-          {/* TAB 3: 80 GAYA UI */}
           {inspectorTab === 'style' && (
             <div className="p-4 space-y-2.5">
               <div className="flex items-center justify-between">
@@ -1228,7 +1414,6 @@ export function App() {
             </div>
           )}
 
-          {/* TAB 4: 17 PUSTAKA STANDAR NALAR */}
           {inspectorTab === 'libraries' && (
             <div className="p-4 space-y-2.5">
               <div className="text-xs font-bold text-zinc-900">

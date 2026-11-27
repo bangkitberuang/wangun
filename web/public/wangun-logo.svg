@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <defs>
+    <linearGradient id="wangun-emerald" x1="6" y1="8" x2="36" y2="56" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#10B981" />
+      <stop offset="100%" stop-color="#059669" />
+    </linearGradient>
+    <linearGradient id="wangun-teal" x1="20" y1="14" x2="54" y2="48" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0D9488" />
+      <stop offset="100%" stop-color="#0F766E" />
+    </linearGradient>
+    <linearGradient id="wangun-blue" x1="28" y1="6" x2="58" y2="40" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#0284C7" />
+      <stop offset="100%" stop-color="#0369A1" />
+    </linearGradient>
+    <linearGradient id="wangun-amber" x1="34" y1="34" x2="58" y2="58" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F59E0B" />
+      <stop offset="100%" stop-color="#D97706" />
+    </linearGradient>
+  </defs>
+  <!-- Left Wing / Structural Pillar (Emerald) -->
+  <rect x="6" y="10" width="18" height="44" rx="7" fill="url(#wangun-emerald)" />
+  <!-- Diagonal Fold / Canvas Frame (Teal) -->
+  <path d="M18 16C18 11.5817 21.5817 8 26 8H38C42.4183 8 46 11.5817 46 16V36C46 40.4183 42.4183 44 38 44H26C21.5817 44 18 40.4183 18 36V16Z" fill="url(#wangun-teal)" opacity="0.92" />
+  <!-- Top-Right UI Modular Block (Sky Blue) -->
+  <rect x="32" y="8" width="26" height="22" rx="7" fill="url(#wangun-blue)" />
+  <!-- Bottom-Right Accent Swatch / WYSIWYG Cursor Node (Amber Gold) -->
+  <rect x="32" y="34" width="26" height="20" rx="7" fill="url(#wangun-amber)" />
+  <!-- Inner Precision Grid Cutout -->
+  <rect x="23" y="20" width="15" height="15" rx="4" fill="#FFFFFF" fill-opacity="0.92" />
+</svg>

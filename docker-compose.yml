@@ -1,0 +1,44 @@
+services:
+  wangun-app:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: wangun-app
+    restart: always
+    ports:
+      - "${HOST_PORT:-3050}:3050"
+    expose:
+      - "3050"
+    environment:
+      - NODE_ENV=production
+      - PORT=3050
+      - APP_DOMAIN=${APP_DOMAIN:-wangun.bangkit.io}
+      - WORKSPACE_ROOT=/workspace
+      - KARAKTER_JABAR_DIR=/workspace/karakter-jabar
+    volumes:
+      - wangun-data:/app/data
+      - ../:/workspace
+      - ../karakter-jabar:/workspace/karakter-jabar:ro
+    networks:
+      - default
+      - coolify
+    labels:
+      - "traefik.enable=true"
+      - "traefik.docker.network=coolify"
+      - "traefik.http.routers.wangun-http.rule=Host(`${APP_DOMAIN:-wangun.bangkit.io}`)"
+      - "traefik.http.routers.wangun-http.entrypoints=http"
+      - "traefik.http.routers.wangun-http.service=wangun"
+      - "traefik.http.routers.wangun-https.rule=Host(`${APP_DOMAIN:-wangun.bangkit.io}`)"
+      - "traefik.http.routers.wangun-https.entrypoints=https"
+      - "traefik.http.routers.wangun-https.tls=true"
+      - "traefik.http.routers.wangun-https.tls.certresolver=letsencrypt"
+      - "traefik.http.routers.wangun-https.service=wangun"
+      - "traefik.http.services.wangun.loadbalancer.server.port=3050"
+
+volumes:
+  wangun-data:
+
+networks:
+  default:
+  coolify:
+    external: true

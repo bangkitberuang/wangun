@@ -1,0 +1,15 @@
+[
+  {
+    "targetProject": "wangun",
+    "projectName": "JABAR SMART ASN",
+    "stack": "react",
+    "styleName": "Liquid Glass & Clean Enterprise Jabar",
+    "paletteName": "Jabar Smart ASN (Biru Pemprov & Mint Gedung Sate)",
+    "authScope": "internal",
+    "authPresetName": "Jabar Smart ASN — Split Card SSO (Standar Internal Pemprov)",
+    "updatedAt": "2026-11-27T09:41:06.856Z",
+    "masterMdPath": "/workspace/wangun/design-system/MASTER.md",
+    "tokensCssPath": "/workspace/wangun/design-system/tokens.css",
+    "jsonPath": "/workspace/wangun/design-system/ui-blueprint.json"
+  }
+]

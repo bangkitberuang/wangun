@@ -1,0 +1,145 @@
+{
+  "targetProject": "wangun",
+  "projectName": "JABAR SMART ASN",
+  "projectSubtitle": "Satu akun terintegrasi untuk kemudahan layanan kepegawaian Pemerintah Provinsi Jawa Barat.",
+  "appVersion": "v1.0.1",
+  "organizationName": "Pemerintah Daerah Provinsi Jawa Barat • Badan Kepegawaian Daerah",
+  "stack": "react",
+  "selectedLibraries": [
+    "lucide-icons",
+    "radix-ui",
+    "react-bits",
+    "tambo-ai",
+    "chakra-ui"
+  ],
+  "style": {
+    "id": "liquid-glass-enterprise",
+    "no": 1,
+    "name": "Liquid Glass & Clean Enterprise Jabar",
+    "type": "General",
+    "keywords": "Clean translucent surface, subtle Megamendung batik, sharp hierarchy, accessible contrast",
+    "primaryColors": "#1D63DC, #059669, #F59E0B",
+    "effects": "Smooth backdrop blur, tri-color Jabar top accent bar",
+    "bestFor": "Portal pemerintahan, dashboard enterprise, SaaS & layanan publik",
+    "variables": "--radius-card: 18px, --glass-blur: 14px",
+    "status": "active"
+  },
+  "palette": {
+    "id": "jabar-smart-asn-official",
+    "no": 0,
+    "productType": "Jabar Smart ASN (Biru Pemprov & Mint Gedung Sate)",
+    "primary": "#1D63DC",
+    "onPrimary": "#FFFFFF",
+    "secondary": "#059669",
+    "onSecondary": "#FFFFFF",
+    "accent": "#F59E0B",
+    "onAccent": "#0F172A",
+    "background": "#F4F9FB",
+    "foreground": "#0F172A",
+    "card": "#FFFFFF",
+    "cardForeground": "#0F172A",
+    "muted": "#E8F6F8",
+    "mutedForeground": "#475569",
+    "border": "#DCE6F2",
+    "destructive": "#DC2626",
+    "ring": "#1D63DC",
+    "notes": "Palet referensi Jabar Smart ASN"
+  },
+  "typography": {
+    "id": "font-2",
+    "no": 2,
+    "name": "Modern Professional (Plus Jakarta Sans + Inter)",
+    "category": "Sans + Sans",
+    "headingFont": "Plus Jakarta Sans",
+    "bodyFont": "Inter",
+    "keywords": "modern, clean, authoritative, legible",
+    "bestFor": "Enterprise apps, government portals, dashboards",
+    "googleFontsUrl": "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap",
+    "notes": "Standar tipografi bersih ekosistem NALAR"
+  },
+  "shape": {
+    "borderRadius": 18,
+    "glassBlur": 14,
+    "glassOpacity": 92,
+    "density": "comfortable",
+    "themeMode": "light",
+    "showSidebar": true
+  },
+  "authSchema": {
+    "scope": "internal",
+    "presetId": "jabar-smart-asn-sso",
+    "presetName": "Jabar Smart ASN — Split Card SSO (Standar Internal Pemprov)",
+    "authMethods": [
+      "nip_password",
+      "sso_smart_jabar"
+    ],
+    "ssoProviderName": "Login dengan Smart Jabar",
+    "greetingTitle": "Wilujeng Sumping!",
+    "greetingSubtitle": "Silakan masuk untuk mengakses akun Anda",
+    "heroBadge": "Pemerintah Provinsi Jawa Barat",
+    "heroTitle": "Sistem Informasi Manajemen ASN",
+    "heroSubtitle": "Satu akun terintegrasi untuk kemudahan layanan kepegawaian Pemerintah Provinsi Jawa Barat.",
+    "illustrationType": "gedung-sate-asn",
+    "showMegamendung": true,
+    "showTriColorBar": true,
+    "showBerakhlak": true
+  },
+  "selectedLandmark": "20-jabar-gedung-sate-depan-siang.jpg",
+  "blocks": [
+    {
+      "id": "blk-navbar",
+      "type": "navbar",
+      "title": "Header & Navigasi Cepat Aplikasi",
+      "subtitle": "Pencarian global, status SSO aktif, dan aksi cepat pengguna",
+      "colSpan": 12,
+      "variant": "liquid-glass-topbar",
+      "enabled": true
+    },
+    {
+      "id": "blk-hero",
+      "type": "hero",
+      "title": "Pusat Kendali Layanan Terintegrasi",
+      "subtitle": "Antarmuka bersih bebas AI-slop dengan hirarki visual tegas, palet warna terkunci, dan aset resmi Jawa Barat.",
+      "colSpan": 12,
+      "variant": "jabar-split-banner",
+      "enabled": true
+    },
+    {
+      "id": "blk-kpi",
+      "type": "kpi",
+      "title": "Ringkasan Indikator Utama (Bento KPI)",
+      "subtitle": "Kartu metrik prioritas dengan kepadatan terukur",
+      "colSpan": 12,
+      "variant": "bento-3col",
+      "enabled": true
+    },
+    {
+      "id": "blk-table",
+      "type": "table",
+      "title": "Tabel Data & Antrean Verifikasi",
+      "subtitle": "Dilengkapi filter instan, pencarian kolom, dan ekspor dokumen",
+      "colSpan": 8,
+      "variant": "enterprise-dense-table",
+      "enabled": true
+    },
+    {
+      "id": "blk-chart",
+      "type": "chart",
+      "title": "Tren Kinerja & Distribusi Bulanan",
+      "subtitle": "Visualisasi data aksesibel dengan label langsung",
+      "colSpan": 4,
+      "variant": "Bar & Area Chart",
+      "enabled": true
+    },
+    {
+      "id": "blk-form",
+      "type": "form",
+      "title": "Panel Input & Pengajuan Cepat",
+      "subtitle": "Form dengan label eksplisit, validasi inline, dan aksi utama tunggal",
+      "colSpan": 12,
+      "variant": "split-2col-form",
+      "enabled": true
+    }
+  ],
+  "updatedAt": "2026-11-27T09:41:06.856Z"
+}

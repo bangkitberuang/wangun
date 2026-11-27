@@ -1,0 +1,182 @@
+export interface NalarLibrary {
+  id: string;
+  name: string;
+  category: string;
+  repo: string;
+  focus: string;
+  platforms: string[];
+}
+
+export interface TechStackItem {
+  id: string;
+  name: string;
+  group: string;
+}
+
+export interface UiStyleItem {
+  id: string;
+  no: number;
+  name: string;
+  type: string;
+  keywords: string;
+  primaryColors: string;
+  effects: string;
+  bestFor: string;
+  variables: string;
+  status: string;
+}
+
+export interface ColorPaletteItem {
+  id: string;
+  no: number;
+  productType: string;
+  primary: string;
+  onPrimary: string;
+  secondary: string;
+  onSecondary: string;
+  accent: string;
+  onAccent: string;
+  background: string;
+  foreground: string;
+  card: string;
+  cardForeground: string;
+  muted: string;
+  mutedForeground: string;
+  border: string;
+  destructive: string;
+  ring: string;
+  notes: string;
+}
+
+export interface TypographyItem {
+  id: string;
+  no: number;
+  name: string;
+  category: string;
+  headingFont: string;
+  bodyFont: string;
+  keywords: string;
+  bestFor: string;
+  googleFontsUrl: string;
+  notes: string;
+}
+
+export interface ChartTypeItem {
+  id: string;
+  no: number;
+  dataType: string;
+  bestChartType: string;
+  secondaryOptions: string;
+  whenToUse: string;
+  libraryRecommendation: string;
+}
+
+export interface JabarLandmarkItem {
+  id: string;
+  filename: string;
+  title: string;
+  url: string;
+}
+
+export interface LoginPresetItem {
+  id: string;
+  scope: 'internal' | 'public';
+  name: string;
+  badge: string;
+  description: string;
+  authMethods: string[];
+  ssoProviderName: string;
+  greetingTitle: string;
+  greetingSubtitle: string;
+  heroBadge: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  illustrationType: 'gedung-sate-asn' | 'landmark-jabar';
+  showMegamendung: boolean;
+  showTriColorBar: boolean;
+  showBerakhlak: boolean;
+}
+
+export type BlockType =
+  | 'navbar'
+  | 'hero'
+  | 'kpi'
+  | 'table'
+  | 'chart'
+  | 'form'
+  | 'cards'
+  | 'split-panel';
+
+export interface WysiwygBlock {
+  id: string;
+  type: BlockType;
+  title: string;
+  subtitle: string;
+  colSpan: 4 | 6 | 8 | 12;
+  variant: string;
+  enabled: boolean;
+}
+
+export interface ShapeSettings {
+  borderRadius: number;
+  glassBlur: number;
+  glassOpacity: number;
+  density: 'compact' | 'comfortable' | 'spacious';
+  themeMode: 'light' | 'dark';
+  showSidebar: boolean;
+}
+
+export interface AuthSchemaConfig {
+  scope: 'internal' | 'public';
+  presetId: string;
+  presetName: string;
+  authMethods: string[];
+  ssoProviderName: string;
+  greetingTitle: string;
+  greetingSubtitle: string;
+  heroBadge: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  illustrationType: 'gedung-sate-asn' | 'landmark-jabar';
+  showMegamendung: boolean;
+  showTriColorBar: boolean;
+  showBerakhlak: boolean;
+}
+
+export interface BlueprintPayload {
+  targetProject: string;
+  projectName: string;
+  projectSubtitle: string;
+  appVersion: string;
+  organizationName: string;
+  stack: string;
+  selectedLibraries: string[];
+  style: UiStyleItem;
+  palette: ColorPaletteItem;
+  typography: TypographyItem;
+  shape: ShapeSettings;
+  authSchema: AuthSchemaConfig;
+  selectedLandmark: string;
+  blocks: WysiwygBlock[];
+}
+
+export interface CatalogResponse {
+  counts: {
+    nalarLibraries: number;
+    techStacks: number;
+    styles: number;
+    palettes: number;
+    typography: number;
+    charts: number;
+    landmarks: number;
+    loginPresets: number;
+  };
+  nalarLibraries: NalarLibrary[];
+  techStacks: TechStackItem[];
+  loginPresets: LoginPresetItem[];
+  styles: UiStyleItem[];
+  palettes: ColorPaletteItem[];
+  typography: TypographyItem[];
+  charts: ChartTypeItem[];
+  landmarks: JabarLandmarkItem[];
+}

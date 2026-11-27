@@ -1,0 +1,32 @@
+/* ==========================================================================
+ * WANGUN Design System Tokens — Generated for JABAR SMART ASN
+ * Generated At: 2026-11-27T09:41:06.856Z
+ * ========================================================================== */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
+:root {
+  --color-primary: #1D63DC;
+  --color-on-primary: #FFFFFF;
+  --color-secondary: #059669;
+  --color-on-secondary: #FFFFFF;
+  --color-accent: #F59E0B;
+  --color-on-accent: #0F172A;
+  --color-background: #F4F9FB;
+  --color-foreground: #0F172A;
+  --color-card: #FFFFFF;
+  --color-card-foreground: #0F172A;
+  --color-muted: #E8F6F8;
+  --color-muted-foreground: #475569;
+  --color-border: #DCE6F2;
+  --color-destructive: #DC2626;
+  --color-ring: #1D63DC;
+
+  --font-heading: 'Plus Jakarta Sans', sans-serif;
+  --font-body: 'Inter', sans-serif;
+
+  --radius-card: 18px;
+  --radius-control: 12px;
+  --glass-blur: 14px;
+  --glass-opacity: 0.92;
+  --content-density: comfortable;
+}

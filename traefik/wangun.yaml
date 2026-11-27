@@ -1,0 +1,32 @@
+# Traefik Dynamic Config untuk WANGUN (wangun.bangkit.io) — Coolify Proxy
+# File ini otomatis disalin oleh deploy.sh ke /data/coolify/proxy/dynamic/wangun.yaml
+
+http:
+  middlewares:
+    wangun-redirect-https:
+      redirectScheme:
+        scheme: https
+        permanent: true
+
+  routers:
+    wangun-http:
+      entryPoints:
+        - http
+      rule: Host(`wangun.bangkit.io`)
+      service: wangun-service
+      middlewares:
+        - wangun-redirect-https
+
+    wangun-https:
+      entryPoints:
+        - https
+      rule: Host(`wangun.bangkit.io`)
+      service: wangun-service
+      tls:
+        certResolver: letsencrypt
+
+  services:
+    wangun-service:
+      loadBalancer:
+        servers:
+          - url: "http://wangun-app:3050"

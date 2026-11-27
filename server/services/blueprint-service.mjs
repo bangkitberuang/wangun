@@ -169,6 +169,11 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
       : auth.visualType === 'landmark-photo'
       ? `Landmark Jawa Barat (\`/workspace/karakter-jabar/landmarks/${bp.selectedLandmark || '20-jabar-gedung-sate-depan-siang.jpg'}\`)`
       : 'Ilustrasi Vektor Arsitektural Sistem';
+    const styleRefLine = savedAssets.styleRef
+      ? `\`/workspace/${bp.targetProject}/${savedAssets.styleRef.relativePath}\` (Screenshot Referensi Style: \`${bp.brandAssets?.styleRefName || savedAssets.styleRef.filename}\` — wajib diacu secara visual)`
+      : bp.styleReferenceUrl
+      ? `URL / Komponen Referensi: \`${bp.styleReferenceUrl}\``
+      : 'Menggunakan preset komponen langsung di kanvas WANGUN';
 
     return `# MASTER DESIGN CONTRACT — ${bp.projectName || bp.targetProject}
 
@@ -187,6 +192,7 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
 - **Logo Aplikasi:** ${logoLine}
 - **Favicon (\`16x16\` / \`32x32\` / \`64x64\`):** ${faviconLine}
 - **Banner / Hero Visual:** ${bannerLine}
+- **Referensi Replikasi Style (21st.dev / Screenshot):** ${styleRefLine}
 
 ---
 
@@ -235,11 +241,11 @@ ${(auth.authMethods || ['credentials', 'sso_primary']).map((m) => `  - [x] **${a
 
 ---
 
-## 7. Struktur Tata Letak WYSIWYG (Grid 12 Kolom)
+## 7. Struktur Tata Letak WYSIWYG & Varian Komponen 21st.dev (Grid 12 Kolom)
 ${enabledBlocks
   .map(
     (b, idx) =>
-      `${idx + 1}. **[${b.type.toUpperCase()}] ${b.title}** (\`${b.colSpan || 12}/12 kolom\`) — ${b.subtitle || '-'}`
+      `${idx + 1}. **[${b.type.toUpperCase()}] ${b.title}** (\`${b.colSpan || 12}/12 kolom\` · Varian Komponen: \`${b.variant || 'default'}\`${b.sourceUrl ? ` · Ref: ${b.sourceUrl}` : ''}) — ${b.subtitle || '-'}`
   )
   .join('\n')}
 
@@ -271,6 +277,9 @@ ${enabledBlocks
     if (brandAssets.bannerDataUrl) {
       savedAssets.banner = this.saveDataUrlAsset(assetsDir, 'banner', brandAssets.bannerDataUrl);
     }
+    if (brandAssets.styleRefDataUrl) {
+      savedAssets.styleRef = this.saveDataUrlAsset(assetsDir, 'style-reference', brandAssets.styleRefDataUrl);
+    }
 
     const enriched = {
       ...blueprintPayload,
@@ -278,7 +287,8 @@ ${enabledBlocks
       savedAssetPaths: {
         logo: savedAssets.logo?.relativePath || null,
         favicon: savedAssets.favicon?.relativePath || null,
-        banner: savedAssets.banner?.relativePath || null
+        banner: savedAssets.banner?.relativePath || null,
+        styleRef: savedAssets.styleRef?.relativePath || null
       },
       updatedAt: new Date().toISOString()
     };

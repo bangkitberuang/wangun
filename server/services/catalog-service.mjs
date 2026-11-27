@@ -314,6 +314,153 @@ export const LOGIN_SCHEMA_PRESETS = [
   }
 ];
 
+export const COMPONENT_MENU_21DEV = [
+  {
+    id: 'glass-toolbar',
+    name: 'Glass Toolbar Pill',
+    author: '@deepraj21',
+    source: '21st.dev',
+    url: 'https://21st.dev/@deepraj21/components/glass-toolbar',
+    category: 'Toolbar & Navigasi',
+    blockType: 'navbar',
+    variant: 'glass-toolbar',
+    colSpan: 12,
+    description: 'Toolbar melayang bentuk kapsul pil dengan estetika liquid glass ala iOS & indikator tab aktif.'
+  },
+  {
+    id: 'dropdown-navigation',
+    name: 'Dropdown Multi-Level Navigation',
+    author: '@ln-dev7',
+    source: '21st.dev',
+    url: 'https://21st.dev/@ln-dev7/components/dorpdown-navigation',
+    category: 'Toolbar & Navigasi',
+    blockType: 'navbar',
+    variant: 'dropdown-navigation',
+    colSpan: 12,
+    description: 'Menu navigasi multi-level interaktif dengan pill submenu, kategori cepat, & aksi utama.'
+  },
+  {
+    id: 'ai-app-builder-hero',
+    name: 'AI App Builder Interactive Hero',
+    author: '@kedhareswer',
+    source: '21st.dev',
+    url: 'https://21st.dev/@kedhareswer/templates/ai-app-builder-landing-page-template',
+    category: 'Hero & Header',
+    blockType: 'hero',
+    variant: 'ai-app-builder-hero',
+    colSpan: 12,
+    description: 'Hero interaktif dengan prompt composer langsung, tag saran cepat, & kartu permukaan glass.'
+  },
+  {
+    id: 'treasury-fintech-hero',
+    name: 'Treasury Management Split Hero',
+    author: '@kedhareswer',
+    source: '21st.dev',
+    url: 'https://21st.dev/@kedhareswer/templates/treasury-management-fintech-landing-page',
+    category: 'Hero & Header',
+    blockType: 'hero',
+    variant: 'treasury-fintech-hero',
+    colSpan: 12,
+    description: 'Hero dua kolom berisi ringkasan saldo/anggaran interaktif, grafik mini, & aksi cepat.'
+  },
+  {
+    id: 'peak-chart',
+    name: 'Peak Chart (Glowing Line Curve)',
+    author: '@louisstudios',
+    source: '21st.dev',
+    url: 'https://21st.dev/@louisstudios/components/peak-chart',
+    category: 'Chart & KPI',
+    blockType: 'chart',
+    variant: 'peak-chart',
+    colSpan: 6,
+    description: 'Kartu statistik dengan kurva SVG line chart bercahaya halus, titik puncak, & tooltip metrik.'
+  },
+  {
+    id: 'glassy-dashboard',
+    name: 'Glassy Dashboard Stat Tiles',
+    author: '@automateflows',
+    source: '21st.dev',
+    url: 'https://21st.dev/@automateflows/components/glassy-dashboard',
+    category: 'Chart & KPI',
+    blockType: 'kpi',
+    variant: 'glassy-dashboard',
+    colSpan: 12,
+    description: 'Kartu KPI workspace responsif dengan progress bar berlapis, kontrol blur, & ringkasan laporan.'
+  },
+  {
+    id: 'swiss-hairline-kpi',
+    name: 'Swiss Hairline Metrics',
+    author: 'NALAR Standard',
+    source: '21st.dev / Swiss',
+    url: 'https://21st.dev/community/templates/s/dashboard',
+    category: 'Chart & KPI',
+    blockType: 'kpi',
+    variant: 'default',
+    colSpan: 12,
+    description: 'Metrik 3 kolom bersih dengan pemisah garis tipis 1px tanpa tumpukan kotak berlebih.'
+  },
+  {
+    id: 'schedule-approval-queue',
+    name: 'Schedule & Approval Moderation Queue',
+    author: '@_code_and_chill_',
+    source: 'UI Reference',
+    url: 'https://www.instagram.com/reel/DfHXsvCPWV3/',
+    category: 'Workspace & Tabel',
+    blockType: 'table',
+    variant: 'schedule-approval-queue',
+    colSpan: 8,
+    description: 'Antrean moderasi dengan badge Awaiting Approval, indikator jadwal waktu, & tombol Approve hijau zamrud.'
+  },
+  {
+    id: 'coma-marketing-workspace',
+    name: 'All-in-One Workspace Board',
+    author: '@adiyashal',
+    source: 'UI Reference',
+    url: 'https://www.threads.com/@adiyashal/post/Df_yyb4EwcR',
+    category: 'Workspace & Tabel',
+    blockType: 'table',
+    variant: 'coma-marketing-workspace',
+    colSpan: 12,
+    description: 'Workspace terpadu satu halaman dengan filter kategori (Campaign / Event / Content) & tombol + Request.'
+  },
+  {
+    id: 'enterprise-dense-table',
+    name: 'Enterprise Dense DataGrid',
+    author: 'Segment / MUI X',
+    source: 'NALAR 17 Lib',
+    url: 'https://mui.com/x/react-data-grid/',
+    category: 'Workspace & Tabel',
+    blockType: 'table',
+    variant: 'default',
+    colSpan: 8,
+    description: 'Tabel data enterprise kepadatan tinggi dengan filter instan, urutan kolom, & tombol ekspor.'
+  },
+  {
+    id: 'glass-date-picker',
+    name: 'Glass Date Picker & Schedule Composer',
+    author: '@deepraj21',
+    source: '21st.dev',
+    url: 'https://21st.dev/@deepraj21/components/glass-date-picker',
+    category: 'Form & Picker',
+    blockType: 'form',
+    variant: 'glass-date-picker',
+    colSpan: 6,
+    description: 'Kapsul pemilih tanggal liquid glass dengan gliding selection bubble & navigasi hari interaktif.'
+  },
+  {
+    id: 'split-2col-form',
+    name: 'Split 2-Column Enterprise Form',
+    author: 'Radix / Chakra',
+    source: 'NALAR 17 Lib',
+    url: 'https://21st.dev/community/templates/s/admin-panel',
+    category: 'Form & Picker',
+    blockType: 'form',
+    variant: 'default',
+    colSpan: 12,
+    description: 'Formulir input dua kolom dengan label eksplisit, helper text, dan tombol aksi primer tunggal.'
+  }
+];
+
 export class CatalogService {
   constructor({ catalogDir, karakterJabarDir }) {
     this.catalogDir = catalogDir;
@@ -477,11 +624,13 @@ export class CatalogService {
         typography: typography.length,
         charts: charts.length,
         landmarks: landmarks.length,
-        loginPresets: LOGIN_SCHEMA_PRESETS.length
+        loginPresets: LOGIN_SCHEMA_PRESETS.length,
+        componentMenu21Dev: COMPONENT_MENU_21DEV.length
       },
       nalarLibraries: NALAR_17_LIBRARIES,
       techStacks: TECH_STACKS_22,
       loginPresets: LOGIN_SCHEMA_PRESETS,
+      componentMenu21Dev: COMPONENT_MENU_21DEV,
       styles,
       palettes,
       typography,

@@ -106,6 +106,19 @@ export type BlockType =
   | 'cards'
   | 'split-panel';
 
+export interface Component21DevItem {
+  id: string;
+  name: string;
+  author: string;
+  source: string;
+  url: string;
+  category: string;
+  blockType: BlockType;
+  variant: string;
+  colSpan: 4 | 6 | 8 | 12;
+  description: string;
+}
+
 export interface WysiwygBlock {
   id: string;
   type: BlockType;
@@ -113,6 +126,7 @@ export interface WysiwygBlock {
   subtitle: string;
   colSpan: 4 | 6 | 8 | 12;
   variant: string;
+  sourceUrl?: string;
   enabled: boolean;
 }
 
@@ -149,6 +163,8 @@ export interface BrandAssetsConfig {
   faviconName: string | null;
   bannerDataUrl: string | null;
   bannerName: string | null;
+  styleRefDataUrl?: string | null;
+  styleRefName?: string | null;
 }
 
 export interface BlueprintPayload {
@@ -160,6 +176,7 @@ export interface BlueprintPayload {
   stack: string;
   selectedLibraries: string[];
   brandAssets: BrandAssetsConfig;
+  styleReferenceUrl?: string;
   style: UiStyleItem;
   palette: ColorPaletteItem;
   typography: TypographyItem;
@@ -179,10 +196,12 @@ export interface CatalogResponse {
     charts: number;
     landmarks: number;
     loginPresets: number;
+    componentMenu21Dev?: number;
   };
   nalarLibraries: NalarLibrary[];
   techStacks: TechStackItem[];
   loginPresets: LoginPresetItem[];
+  componentMenu21Dev?: Component21DevItem[];
   styles: UiStyleItem[];
   palettes: ColorPaletteItem[];
   typography: TypographyItem[];

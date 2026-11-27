@@ -9,11 +9,14 @@ import {
   Search,
   Copy,
   Upload,
-  X
+  X,
+  Plus,
+  Wand2
 } from 'lucide-react';
 import {
   BlueprintPayload,
   CatalogResponse,
+  Component21DevItem,
   LoginPresetItem,
   WysiwygBlock,
   BlockType
@@ -27,10 +30,11 @@ const DEFAULT_BLOCKS: WysiwygBlock[] = [
   {
     id: 'blk-navbar',
     type: 'navbar',
-    title: 'Navigasi & Pencarian Utama',
-    subtitle: 'Baris kontrol atas dengan pencarian cepat dan aksi utama',
+    title: 'Glass Toolbar Navigasi',
+    subtitle: 'Toolbar kapsul pil interaktif (@deepraj21 · 21st.dev)',
     colSpan: 12,
-    variant: 'default',
+    variant: 'glass-toolbar',
+    sourceUrl: 'https://21st.dev/@deepraj21/components/glass-toolbar',
     enabled: true
   },
   {
@@ -45,31 +49,36 @@ const DEFAULT_BLOCKS: WysiwygBlock[] = [
   {
     id: 'blk-table',
     type: 'table',
-    title: 'Daftar Modul & Layanan',
-    subtitle: 'Tabel data utama dengan filter dan ekspor',
-    colSpan: 8,
-    variant: 'default',
+    title: 'Antrean Persetujuan & Jadwal',
+    subtitle: 'Moderasi publikasi dengan tombol Approve (@_code_and_chill_)',
+    colSpan: 7 as any,
+    variant: 'schedule-approval-queue',
     enabled: true
   },
   {
     id: 'blk-chart',
     type: 'chart',
-    title: 'Distribusi Aktivitas',
-    subtitle: 'Perbandingan mingguan',
-    colSpan: 4,
-    variant: 'default',
+    title: 'Peak Chart (Tren Mingguan)',
+    subtitle: 'Kurva line chart bercahaya (@louisstudios · 21st.dev)',
+    colSpan: 5 as any,
+    variant: 'peak-chart',
+    sourceUrl: 'https://21st.dev/@louisstudios/components/peak-chart',
     enabled: true
   },
   {
     id: 'blk-form',
     type: 'form',
-    title: 'Formulir Konfigurasi Cepat',
-    subtitle: 'Input dua kolom dengan label eksplisit',
+    title: 'Glass Date Picker & Jadwal',
+    subtitle: 'Kapsul pemilih tanggal interaktif (@deepraj21 · 21st.dev)',
     colSpan: 12,
-    variant: 'default',
+    variant: 'glass-date-picker',
+    sourceUrl: 'https://21st.dev/@deepraj21/components/glass-date-picker',
     enabled: true
   }
-];
+].map((b) => ({
+  ...b,
+  colSpan: (b.colSpan === 7 ? 8 : b.colSpan === 5 ? 4 : b.colSpan) as 4 | 6 | 8 | 12
+}));
 
 const AUTH_METHOD_OPTIONS = [
   { id: 'credentials', label: 'Username / Email + Password' },
@@ -81,6 +90,17 @@ const AUTH_METHOD_OPTIONS = [
   { id: 'modular_deferred', label: 'Ditentukan Kemudian (Modular Auth)' }
 ];
 
+function rgbToHex(r: number, g: number, b: number): string {
+  const clamp = (n: number) => Math.max(0, Math.min(255, Math.round(n)));
+  return (
+    '#' +
+    [clamp(r), clamp(g), clamp(b)]
+      .map((x) => x.toString(16).padStart(2, '0'))
+      .join('')
+      .toUpperCase()
+  );
+}
+
 export function App() {
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
   const [workspaces, setWorkspaces] = useState<Array<{ name: string; hasMaster: boolean }>>([]);
@@ -91,7 +111,10 @@ export function App() {
   const [paletteSearch, setPaletteSearch] = useState('');
   const [styleSearch, setStyleSearch] = useState('');
   const [fontSearch, setFontSearch] = useState('');
-  const [inspectorTab, setInspectorTab] = useState<'palette' | 'shape' | 'style' | 'libraries'>('palette');
+  const [componentCategoryFilter, setComponentCategoryFilter] = useState('Semua');
+  const [inspectorTab, setInspectorTab] = useState<
+    'components21' | 'palette' | 'shape' | 'style' | 'libraries'
+  >('components21');
 
   const [contractPreview, setContractPreview] = useState<{ masterMd: string; tokensCss: string }>({
     masterMd: '',
@@ -111,15 +134,18 @@ export function App() {
     appVersion: 'v1.0.0',
     organizationName: 'Bangkit Beruang Ecosystem',
     stack: 'react',
-    selectedLibraries: ['lucide-icons', 'radix-ui', 'chakra-ui'],
+    selectedLibraries: ['lucide-icons', 'radix-ui', 'chakra-ui', 'react-bits'],
     brandAssets: {
       logoDataUrl: null,
       logoName: null,
       faviconDataUrl: null,
       faviconName: null,
       bannerDataUrl: null,
-      bannerName: null
+      bannerName: null,
+      styleRefDataUrl: null,
+      styleRefName: null
     },
+    styleReferenceUrl: '',
     style: {
       id: 'minimalism-and-swiss-style',
       no: 1,
@@ -274,6 +300,163 @@ export function App() {
           : prev.authSchema
     }));
   };
+
+  // Extract dominant color tokens from an uploaded reference screenshot (Style Replicator)
+  const handleReplicateFromScreenshot = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      const dataUrl = typeof reader.result === 'string' ? reader.result : null;
+      if (!dataUrl) return;
+
+      const img = new Image();
+      img.onload = () => {
+        const canvas = document.createElement('canvas');
+        const ctx = canvas.getContext('2d');
+        canvas.width = 48;
+        canvas.height = 48;
+        if (!ctx) return;
+        ctx.drawImage(img, 0, 0, 48, 48);
+        const { data } = ctx.getImageData(0, 0, 48, 48);
+
+        let bgR = 0,
+          bgG = 0,
+          bgB = 0,
+          bgCount = 0;
+        let bestSat = -1,
+          primR = 29,
+          primG = 99,
+          primB = 220;
+        let secondSat = -1,
+          secR = 13,
+          secG = 148,
+          secB = 136;
+
+        for (let i = 0; i < data.length; i += 4) {
+          const r = data[i];
+          const g = data[i + 1];
+          const b = data[i + 2];
+          const max = Math.max(r, g, b);
+          const min = Math.min(r, g, b);
+          const sat = max === 0 ? 0 : (max - min) / max;
+          const lum = (r + g + b) / 3;
+
+          if (sat < 0.15) {
+            bgR += r;
+            bgG += g;
+            bgB += b;
+            bgCount++;
+          } else if (lum > 35 && lum < 230) {
+            if (sat > bestSat) {
+              secondSat = bestSat;
+              secR = primR;
+              secG = primG;
+              secB = primB;
+              bestSat = sat;
+              primR = r;
+              primG = g;
+              primB = b;
+            } else if (sat > secondSat && Math.abs(r - primR) + Math.abs(g - primG) > 45) {
+              secondSat = sat;
+              secR = r;
+              secG = g;
+              secB = b;
+            }
+          }
+        }
+
+        const avgLum = bgCount > 0 ? (bgR + bgG + bgB) / (3 * bgCount) : 245;
+        const isDarkRef = avgLum < 90;
+        const primaryHex = rgbToHex(primR, primG, primB);
+        const secondaryHex = rgbToHex(secR, secG, secB);
+        const bgHex =
+          bgCount > 0
+            ? rgbToHex(bgR / bgCount, bgG / bgCount, bgB / bgCount)
+            : isDarkRef
+            ? '#0B111E'
+            : '#F4F7FA';
+
+        setBlueprint((prev) => ({
+          ...prev,
+          brandAssets: {
+            ...prev.brandAssets,
+            styleRefDataUrl: dataUrl,
+            styleRefName: file.name
+          },
+          shape: {
+            ...prev.shape,
+            themeMode: isDarkRef ? 'dark' : 'light'
+          },
+          palette: {
+            ...prev.palette,
+            id: 'replicated-from-screenshot',
+            productType: `Replikasi Screenshot (${file.name})`,
+            primary: primaryHex,
+            secondary: secondaryHex,
+            background: bgHex,
+            card: isDarkRef ? '#111827' : '#FFFFFF',
+            muted: isDarkRef ? '#1E293B' : '#EEF4F8'
+          }
+        }));
+      };
+      img.src = dataUrl;
+    };
+    reader.readAsDataURL(file);
+  };
+
+  const apply21DevComponent = (comp: Component21DevItem) => {
+    setBlueprint((prev) => {
+      // Check if an existing block of the same blockType is selected or exists
+      const existingIdx = prev.blocks.findIndex(
+        (b) => b.id === selectedBlockId && b.type === comp.blockType
+      );
+      const fallbackIdx = prev.blocks.findIndex((b) => b.type === comp.blockType);
+      const targetIdx = existingIdx >= 0 ? existingIdx : fallbackIdx;
+
+      if (targetIdx >= 0) {
+        const updated = [...prev.blocks];
+        updated[targetIdx] = {
+          ...updated[targetIdx],
+          title: `${comp.name} (${comp.author})`,
+          subtitle: comp.description,
+          variant: comp.variant,
+          colSpan: comp.colSpan,
+          sourceUrl: comp.url
+        };
+        setSelectedBlockId(updated[targetIdx].id);
+        return {
+          ...prev,
+          styleReferenceUrl: comp.url,
+          blocks: updated
+        };
+      }
+
+      const newBlock: WysiwygBlock = {
+        id: `blk-${Date.now()}`,
+        type: comp.blockType,
+        title: `${comp.name} (${comp.author})`,
+        subtitle: comp.description,
+        colSpan: comp.colSpan,
+        variant: comp.variant,
+        sourceUrl: comp.url,
+        enabled: true
+      };
+      setSelectedBlockId(newBlock.id);
+      return {
+        ...prev,
+        styleReferenceUrl: comp.url,
+        blocks: [...prev.blocks, newBlock]
+      };
+    });
+    setActiveCanvasTab('workspace');
+  };
+
+  const filteredComponents21 = useMemo(() => {
+    const list = catalog?.componentMenu21Dev || [];
+    if (componentCategoryFilter === 'Semua') return list;
+    return list.filter((c) => c.category === componentCategoryFilter);
+  }, [catalog, componentCategoryFilter]);
 
   const filteredPalettes = useMemo(() => {
     if (!catalog) return [];
@@ -810,10 +993,6 @@ export function App() {
                 </label>
               </div>
             </div>
-            <p className="text-[11px] text-zinc-500 leading-snug">
-              Aset yang diunggah otomatis tampil di kanvas dan disimpan ke{' '}
-              <code className="text-zinc-700 font-mono">design-system/assets/</code>.
-            </p>
           </div>
 
           {/* Section 2: Skema Login & Autentikasi */}
@@ -956,61 +1135,13 @@ export function App() {
                   </select>
                 </div>
               </div>
-
-              {blueprint.authSchema.visualType === 'landmark-photo' && (
-                <select
-                  value={blueprint.selectedLandmark}
-                  onChange={(e) =>
-                    setBlueprint((prev) => ({ ...prev, selectedLandmark: e.target.value }))
-                  }
-                  aria-label="Pilih Landmark"
-                  className="w-full px-2 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-800"
-                >
-                  {(catalog?.landmarks || []).map((lm) => (
-                    <option key={lm.id} value={lm.filename}>
-                      {lm.title}
-                    </option>
-                  ))}
-                </select>
-              )}
-
-              <div className="flex items-center gap-4 pt-1">
-                <label className="flex items-center gap-1.5 text-xs text-zinc-600 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={blueprint.authSchema.showBatikPattern}
-                    onChange={(e) =>
-                      setBlueprint((prev) => ({
-                        ...prev,
-                        authSchema: { ...prev.authSchema, showBatikPattern: e.target.checked }
-                      }))
-                    }
-                    className="accent-zinc-900"
-                  />
-                  <span>Motif Latar Halus</span>
-                </label>
-                <label className="flex items-center gap-1.5 text-xs text-zinc-600 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={blueprint.authSchema.showTopAccentBar}
-                    onChange={(e) =>
-                      setBlueprint((prev) => ({
-                        ...prev,
-                        authSchema: { ...prev.authSchema, showTopAccentBar: e.target.checked }
-                      }))
-                    }
-                    className="accent-zinc-900"
-                  />
-                  <span>Garis Aksen Atas</span>
-                </label>
-              </div>
             </div>
           </div>
 
           {/* Section 3: Komponen Blok WYSIWYG */}
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
-              <span className="text-xs font-bold text-zinc-900">Komponen Halaman</span>
+              <span className="text-xs font-bold text-zinc-900">Tambah Blok Standar</span>
               <label className="flex items-center gap-1.5 text-xs text-zinc-600 cursor-pointer">
                 <input
                   type="checkbox"
@@ -1034,9 +1165,7 @@ export function App() {
                 { type: 'kpi', label: '+ Ringkasan KPI' },
                 { type: 'table', label: '+ Tabel Data' },
                 { type: 'chart', label: '+ Grafik' },
-                { type: 'form', label: '+ Formulir' },
-                { type: 'cards', label: '+ Grid Modul' },
-                { type: 'split-panel', label: '+ Panel Detail' }
+                { type: 'form', label: '+ Formulir' }
               ].map((btn) => (
                 <button
                   key={btn.type}
@@ -1126,13 +1255,14 @@ export function App() {
           </div>
         </main>
 
-        {/* RIGHT SIDEBAR */}
-        <aside className="w-full lg:w-[300px] shrink-0 border-l border-zinc-200 bg-white overflow-y-auto max-h-[calc(100vh-96px)] flex flex-col">
-          <div className="grid grid-cols-4 border-b border-zinc-200 bg-zinc-50/60 text-xs font-semibold">
+        {/* RIGHT SIDEBAR: 21st.dev COMPONENT MENU + REPLIKASI STYLE + PALETTE + SHAPE + STYLE + LIBRARIES */}
+        <aside className="w-full lg:w-[320px] shrink-0 border-l border-zinc-200 bg-white overflow-y-auto max-h-[calc(100vh-96px)] flex flex-col">
+          <div className="grid grid-cols-5 border-b border-zinc-200 bg-zinc-50/60 text-[11px] font-semibold">
             {[
+              { id: 'components21', label: '21st.dev' },
               { id: 'palette', label: 'Warna' },
               { id: 'shape', label: 'Bentuk' },
-              { id: 'style', label: 'Gaya UI' },
+              { id: 'style', label: 'Gaya' },
               { id: 'libraries', label: 'Pustaka' }
             ].map((tab) => (
               <button
@@ -1141,7 +1271,7 @@ export function App() {
                 onClick={() => setInspectorTab(tab.id as any)}
                 className={`py-2.5 text-center border-b-2 transition-colors cursor-pointer ${
                   inspectorTab === tab.id
-                    ? 'border-zinc-900 text-zinc-900 bg-white'
+                    ? 'border-zinc-900 text-zinc-900 bg-white font-bold'
                     : 'border-transparent text-zinc-500 hover:text-zinc-800'
                 }`}
               >
@@ -1149,6 +1279,165 @@ export function App() {
               </button>
             ))}
           </div>
+
+          {/* TAB 0: MENU KOMPONEN 21st.dev & REPLIKASI STYLE */}
+          {inspectorTab === 'components21' && (
+            <div className="divide-y divide-zinc-200">
+              {/* Replikasi Style dari Screenshot atau Link 21st.dev */}
+              <div className="p-4 space-y-2.5">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-zinc-900 flex items-center gap-1.5">
+                    <Wand2 className="w-3.5 h-3.5" />
+                    <span>Replikasi Style & Referensi</span>
+                  </span>
+                </div>
+                <p className="text-[11px] text-zinc-500 leading-snug">
+                  Unggah screenshot UI yang Anda sukai untuk mengekstrak palet warnanya otomatis, atau tempel link komponen 21st.dev.
+                </p>
+
+                <div className="flex items-center gap-2">
+                  <label className="flex-1 py-1.5 px-2.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer">
+                    <Upload className="w-3.5 h-3.5" />
+                    <span>
+                      {blueprint.brandAssets.styleRefName
+                        ? 'Ganti Screenshot Style'
+                        : 'Replikasi dari Screenshot'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/png,image/jpeg,image/webp"
+                      onChange={handleReplicateFromScreenshot}
+                      className="hidden"
+                    />
+                  </label>
+                </div>
+
+                {blueprint.brandAssets.styleRefDataUrl && (
+                  <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-zinc-50 border border-zinc-200">
+                    <div className="flex items-center gap-2 truncate">
+                      <img
+                        src={blueprint.brandAssets.styleRefDataUrl}
+                        alt="Style Reference"
+                        className="w-8 h-8 object-cover rounded border border-zinc-300 shrink-0"
+                      />
+                      <div className="truncate">
+                        <div className="text-[11px] font-semibold text-zinc-800 truncate">
+                          {blueprint.brandAssets.styleRefName}
+                        </div>
+                        <div className="text-[10px] text-emerald-700 font-medium">
+                          Warna diekstrak & dikunci ke MASTER.md
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                <div>
+                  <input
+                    type="text"
+                    value={blueprint.styleReferenceUrl || ''}
+                    onChange={(e) =>
+                      setBlueprint((prev) => ({
+                        ...prev,
+                        styleReferenceUrl: e.target.value
+                      }))
+                    }
+                    placeholder="Atau tempel link komponen 21st.dev..."
+                    className="w-full px-2.5 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-800 outline-none focus:border-zinc-900"
+                  />
+                </div>
+              </div>
+
+              {/* Menu Pilihan Komponen 21st.dev per Kategori */}
+              <div className="p-4 space-y-3">
+                <div className="flex items-center justify-between">
+                  <span className="text-xs font-bold text-zinc-900">
+                    Menu Komponen 21st.dev
+                  </span>
+                  <span className="text-[11px] text-zinc-400">
+                    {catalog?.componentMenu21Dev?.length || 12} preset
+                  </span>
+                </div>
+
+                {/* Category Filter Pills */}
+                <div className="flex flex-wrap gap-1">
+                  {[
+                    'Semua',
+                    'Toolbar & Navigasi',
+                    'Hero & Header',
+                    'Chart & KPI',
+                    'Workspace & Tabel',
+                    'Form & Picker'
+                  ].map((cat) => (
+                    <button
+                      key={cat}
+                      type="button"
+                      onClick={() => setComponentCategoryFilter(cat)}
+                      className={`px-2 py-1 rounded-md text-[10px] font-semibold border transition-colors cursor-pointer ${
+                        componentCategoryFilter === cat
+                          ? 'bg-zinc-900 text-white border-zinc-900'
+                          : 'bg-zinc-50 text-zinc-600 border-zinc-200 hover:bg-zinc-100'
+                      }`}
+                    >
+                      {cat}
+                    </button>
+                  ))}
+                </div>
+
+                {/* Selectable 21st.dev Component Cards */}
+                <div className="space-y-1.5 max-h-[430px] overflow-y-auto pr-1">
+                  {filteredComponents21.map((comp) => {
+                    const isUsed = blueprint.blocks.some((b) => b.variant === comp.variant);
+                    return (
+                      <div
+                        key={comp.id}
+                        className={`p-2.5 rounded-md border transition-colors ${
+                          isUsed
+                            ? 'bg-zinc-50 border-zinc-900'
+                            : 'bg-white border-zinc-200 hover:border-zinc-300'
+                        }`}
+                      >
+                        <div className="flex items-start justify-between gap-2 mb-1">
+                          <div>
+                            <div className="text-xs font-bold text-zinc-900 leading-snug">
+                              {comp.name}
+                            </div>
+                            <div className="text-[10px] text-zinc-500 font-mono">
+                              {comp.author} · {comp.category}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => apply21DevComponent(comp)}
+                            className={`px-2 py-1 rounded text-[10px] font-semibold shrink-0 flex items-center gap-1 cursor-pointer ${
+                              isUsed
+                                ? 'bg-zinc-900 text-white'
+                                : 'bg-zinc-100 hover:bg-zinc-900 hover:text-white text-zinc-800'
+                            }`}
+                          >
+                            {isUsed ? (
+                              <>
+                                <Check className="w-3 h-3" />
+                                <span>Aktif</span>
+                              </>
+                            ) : (
+                              <>
+                                <Plus className="w-3 h-3" />
+                                <span>Pakai</span>
+                              </>
+                            )}
+                          </button>
+                        </div>
+                        <p className="text-[11px] text-zinc-600 leading-snug">
+                          {comp.description}
+                        </p>
+                      </div>
+                    );
+                  })}
+                </div>
+              </div>
+            </div>
+          )}
 
           {inspectorTab === 'palette' && (
             <div className="divide-y divide-zinc-200">

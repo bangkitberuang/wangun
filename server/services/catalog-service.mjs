@@ -461,6 +461,172 @@ export const COMPONENT_MENU_21DEV = [
   }
 ];
 
+export const ANIMATED_BG_PRESETS = [
+  {
+    id: 'aurora-liquid-mesh',
+    name: 'Aurora Liquid Glass Mesh',
+    source: 'React Bits / 21st.dev',
+    url: 'https://reactbits.dev/',
+    badge: 'Aurora Shader',
+    description:
+      'Gelombang gradien aurora organik yang bergerak halus mengikuti token warna Primary, Secondary, dan Accent dengan lapisan difusi kaca.',
+    cssTechnique: 'Animated radial-gradient blobs + backdrop-filter blur(60px) + GPU transform translate3d',
+    recommendedFor: 'SaaS Landing Page, AI Platform, Modern Portal'
+  },
+  {
+    id: 'webgl-prism-sky',
+    name: 'Dynamic Prism & Mosaic Sky',
+    source: '@kedhareswer · 21st.dev',
+    url: 'https://21st.dev/@kedhareswer/templates/ai-app-builder-landing-page-template',
+    badge: 'Prism Mosaic',
+    description:
+      'Bias cahaya prisma geometris dan ubin mosaik bercahaya yang bergeser dinamis di belakang hero section.',
+    cssTechnique: 'Conic & linear prism beams + animated mosaic grid tiles + subtle specular border highlight',
+    recommendedFor: 'AI App Builder, Developer Tools, Product Launch'
+  },
+  {
+    id: 'liquid-ripple-grid',
+    name: 'Liquid Glass Tile & Caustic Ripple',
+    source: '@shepovalovdenis · 21st.dev',
+    url: 'https://21st.dev/@shepovalovdenis/components/liquid-glass-logo-reveal',
+    badge: 'Liquid Caustics',
+    description:
+      'Permukaan ubin kaca cair translusen dengan gelombang riak air (caustic rings) yang memancar lembut dari pusat kanvas.',
+    cssTechnique: 'Expanding concentric SVG/CSS ripple rings + frosted glass tile matrix',
+    recommendedFor: 'Brand Reveal, Creative Studio, Fintech Hero'
+  },
+  {
+    id: 'cyber-perspective-grid',
+    name: 'Perspective Horizon Motion Grid',
+    source: 'Scrolltide / React Bits',
+    url: 'https://scrolltide.co',
+    badge: '3D Grid',
+    description:
+      'Grid arsitektural 3D berperspektif yang mengalir maju secara kontinu dengan pendaran cahaya di garis cakrawala.',
+    cssTechnique: 'CSS perspective(600px) rotateX(58deg) + animated background-position grid + horizon glow',
+    recommendedFor: 'Infrastructure, Data Platform, Cloud & Security'
+  },
+  {
+    id: 'constellation-particle-flow',
+    name: 'Floating Particle & Constellation Network',
+    source: 'React Bits / Three.js',
+    url: 'https://reactbits.dev/',
+    badge: 'Particles',
+    description:
+      'Partikel-partikel cahaya mikro dan simpul jaringan yang melayang lembut di latar belakang hero.',
+    cssTechnique: 'HTML5 Canvas / SVG floating nodes with connecting constellation lines & opacity pulse',
+    recommendedFor: 'Knowledge Graph, AI Agent, Analytics & IoT'
+  },
+  {
+    id: 'spotlight-radial-beams',
+    name: 'Architectural Spotlight Beams & Dot Matrix',
+    source: 'Jiro.build / Linear Style',
+    url: 'https://jiro.build',
+    badge: 'Spotlight',
+    description:
+      'Sorotan sinar kerucut diagonal dari puncak halaman yang menyapu perlahan di atas matriks titik presisi.',
+    cssTechnique: 'Animated conic-gradient spotlight cone + radial dot matrix mask',
+    recommendedFor: 'Enterprise B2B, Design System, Documentation Portal'
+  },
+  {
+    id: 'batik-megamendung-motion',
+    name: 'Animated Megamendung Cloud Drift',
+    source: 'Khas Jawa Barat · NALAR',
+    url: 'https://wangun.bangkit.io',
+    badge: 'Budaya Jabar',
+    description:
+      'Lapisan awan batik Megamendung vektor yang melayang perlahan secara horizontal (parallax drift) dengan pendaran warna tema.',
+    cssTechnique: 'Dual-layer SVG Megamendung pattern with continuous horizontal keyframe drift',
+    recommendedFor: 'Portal Pemerintahan, Layanan Publik Jawa Barat, Platform Edukasi'
+  },
+  {
+    id: 'clean-static-minimal',
+    name: 'Clean Static Architectural Surface',
+    source: 'Swiss Minimal',
+    url: 'https://21st.dev',
+    badge: 'Static',
+    description:
+      'Permukaan bersih tanpa animasi latar untuk fokus penuh pada ketajaman tipografi dan kecepatan muat maksimal.',
+    cssTechnique: 'Solid semantic background token with subtle top radial highlight',
+    recommendedFor: 'High-Density Forms, Internal Tools, Low-Power Devices'
+  }
+];
+
+export const LANDING_PAGE_TEMPLATES = [
+  {
+    id: 'ai-builder-landing',
+    name: 'AI App Builder & Prompt Composer Landing',
+    author: '@kedhareswer · 21st.dev',
+    url: 'https://21st.dev/@kedhareswer/templates/ai-app-builder-landing-page-template',
+    recommendedBg: 'webgl-prism-sky',
+    badge: 'Interactive Prompt Hero',
+    heroEyebrow: 'Platform Otomasi & Generasi Antarmuka',
+    heroTitle: 'Bangun Aplikasi Produksi dari Kontrak Visual Anda',
+    heroSubtitle:
+      'Rancang struktur halaman, kunci token warna, dan biarkan AI Agent mengeksekusi kode aplikasi utuh tanpa kompromi visual.',
+    primaryCta: 'Mulai Rancang Sekarang',
+    secondaryCta: 'Eksplorasi Komponen',
+    showPromptComposer: true,
+    showPricingSection: true,
+    showFeatureBento: true,
+    showStatsBar: true
+  },
+  {
+    id: 'treasury-fintech-landing',
+    name: 'Treasury & Enterprise Operations Landing',
+    author: '@kedhareswer · 21st.dev',
+    url: 'https://21st.dev/@kedhareswer/templates/treasury-management-fintech-landing-page',
+    recommendedBg: 'aurora-liquid-mesh',
+    badge: 'Split Dashboard Hero',
+    heroEyebrow: 'Manajemen Operasional & Keuangan Terpadu',
+    heroTitle: 'Kendali Penuh Atas Alur Kerja, Anggaran, dan Pelaporan',
+    heroSubtitle:
+      'Visibilitas waktu nyata untuk setiap unit kerja dengan otorisasi berlapis, audit trail otomatis, dan analitik terukur.',
+    primaryCta: 'Buka Workspace',
+    secondaryCta: 'Pelajari Arsitektur',
+    showPromptComposer: false,
+    showPricingSection: true,
+    showFeatureBento: true,
+    showStatsBar: true
+  },
+  {
+    id: 'civic-service-landing',
+    name: 'Portal Layanan Publik & Pemerintahan Digital',
+    author: 'NALAR Civic Standard',
+    url: 'https://21st.dev/community/templates/s/landing-page',
+    recommendedBg: 'batik-megamendung-motion',
+    badge: 'Civic Portal',
+    heroEyebrow: 'Portal Resmi Layanan Terintegrasi',
+    heroTitle: 'Akses Cepat, Transparan, dan Terpadu dalam Satu Pintu',
+    heroSubtitle:
+      'Temukan modul layanan, pantau status pengajuan berkas secara langsung, dan masuk menggunakan akun Single Sign-On terverifikasi.',
+    primaryCta: 'Akses Layanan Sekarang',
+    secondaryCta: 'Panduan Pengguna',
+    showPromptComposer: false,
+    showPricingSection: false,
+    showFeatureBento: true,
+    showStatsBar: true
+  },
+  {
+    id: 'immersive-product-landing',
+    name: 'Immersive 3D & Scroll-Driven Product Showcase',
+    author: 'Scrolltide / React Bits',
+    url: 'https://scrolltide.co',
+    recommendedBg: 'cyber-perspective-grid',
+    badge: 'Immersive Showcase',
+    heroEyebrow: 'Arsitektur Generasi Berikutnya',
+    heroTitle: 'Kecepatan Native dengan Estetika Kaca Cair Berlapis',
+    heroSubtitle:
+      'Dirancang untuk performa tinggi 60fps, aksesibilitas keyboard penuh, dan adaptasi otomatis pada tema terang maupun gelap.',
+    primaryCta: 'Coba Demo Interaktif',
+    secondaryCta: 'Lihat Spesifikasi',
+    showPromptComposer: false,
+    showPricingSection: true,
+    showFeatureBento: true,
+    showStatsBar: true
+  }
+];
+
 export class CatalogService {
   constructor({ catalogDir, karakterJabarDir }) {
     this.catalogDir = catalogDir;
@@ -625,12 +791,16 @@ export class CatalogService {
         charts: charts.length,
         landmarks: landmarks.length,
         loginPresets: LOGIN_SCHEMA_PRESETS.length,
-        componentMenu21Dev: COMPONENT_MENU_21DEV.length
+        componentMenu21Dev: COMPONENT_MENU_21DEV.length,
+        animatedBackgrounds: ANIMATED_BG_PRESETS.length,
+        landingTemplates: LANDING_PAGE_TEMPLATES.length
       },
       nalarLibraries: NALAR_17_LIBRARIES,
       techStacks: TECH_STACKS_22,
       loginPresets: LOGIN_SCHEMA_PRESETS,
       componentMenu21Dev: COMPONENT_MENU_21DEV,
+      animatedBackgrounds: ANIMATED_BG_PRESETS,
+      landingTemplates: LANDING_PAGE_TEMPLATES,
       styles,
       palettes,
       typography,

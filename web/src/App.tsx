@@ -17,6 +17,8 @@ import {
   BlueprintPayload,
   CatalogResponse,
   Component21DevItem,
+  AnimatedBgPresetItem,
+  LandingTemplateItem,
   LoginPresetItem,
   WysiwygBlock,
   BlockType
@@ -24,6 +26,7 @@ import {
 import { WangunLogo } from './components/WangunLogo';
 import { EcosystemFooter } from './components/EcosystemFooter';
 import { LoginPreviewCanvas } from './components/LoginPreviewCanvas';
+import { LandingPreviewCanvas } from './components/LandingPreviewCanvas';
 import { AppWorkspaceCanvas } from './components/AppWorkspaceCanvas';
 
 const DEFAULT_BLOCKS: WysiwygBlock[] = [
@@ -104,7 +107,9 @@ function rgbToHex(r: number, g: number, b: number): string {
 export function App() {
   const [catalog, setCatalog] = useState<CatalogResponse | null>(null);
   const [workspaces, setWorkspaces] = useState<Array<{ name: string; hasMaster: boolean }>>([]);
-  const [activeCanvasTab, setActiveCanvasTab] = useState<'login' | 'workspace' | 'contract'>('login');
+  const [activeCanvasTab, setActiveCanvasTab] = useState<
+    'login' | 'landing' | 'workspace' | 'contract'
+  >('landing');
   const [viewportMode, setViewportMode] = useState<'desktop' | 'tablet' | 'mobile'>('desktop');
   const [selectedBlockId, setSelectedBlockId] = useState<string | null>('blk-table');
 
@@ -216,6 +221,30 @@ export function App() {
       visualType: 'architectural-vector',
       showBatikPattern: true,
       showTopAccentBar: true
+    },
+    animatedBg: {
+      presetId: 'aurora-liquid-mesh',
+      presetName: 'Aurora Liquid Glass Mesh',
+      cssTechnique:
+        'Animated radial-gradient blobs + backdrop-filter blur(60px) + GPU transform translate3d',
+      speed: 1,
+      intensity: 78,
+      paused: false,
+      applyToLogin: false
+    },
+    landingPage: {
+      templateId: 'ai-builder-landing',
+      templateName: 'AI App Builder & Prompt Composer Landing',
+      heroEyebrow: 'Platform Otomasi & Generasi Antarmuka',
+      heroTitle: 'Bangun Aplikasi Produksi dari Kontrak Visual Anda',
+      heroSubtitle:
+        'Rancang struktur halaman, pilih animated background, kunci token warna, dan biarkan AI Agent mengeksekusi aplikasi utuh.',
+      primaryCta: 'Mulai Rancang Sekarang',
+      secondaryCta: 'Eksplorasi Komponen',
+      showPromptComposer: true,
+      showPricingSection: true,
+      showFeatureBento: true,
+      showStatsBar: true
     },
     selectedLandmark: '20-jabar-gedung-sate-depan-siang.jpg',
     blocks: DEFAULT_BLOCKS
@@ -858,6 +887,7 @@ export function App() {
         <div className="flex items-center bg-zinc-100 p-0.5 rounded-lg border border-zinc-200/80">
           {[
             { id: 'login', label: 'Layar Login' },
+            { id: 'landing', label: 'Landing & Animated BG' },
             { id: 'workspace', label: 'Kanvas Aplikasi' },
             { id: 'contract', label: 'Kontrak Desain (MASTER.md)' }
           ].map((tab) => (
@@ -1125,6 +1155,241 @@ export function App() {
             </div>
           </div>
 
+          {/* Section 1C: Animated Background & Landing Page Configurator */}
+          <div className="p-4 space-y-3">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold text-zinc-900">
+                Animated Background & Landing
+              </span>
+              <button
+                type="button"
+                onClick={() => setActiveCanvasTab('landing')}
+                className="text-[11px] font-semibold text-blue-600 hover:underline cursor-pointer"
+              >
+                Buka Landing
+              </button>
+            </div>
+
+            {/* 8 Animated Background Presets */}
+            <div className="space-y-1">
+              <label className="block text-[11px] font-medium text-zinc-500">
+                Preset Animated Background ({catalog?.animatedBackgrounds?.length || 8} Pilihan)
+              </label>
+              <div className="space-y-1 max-h-[210px] overflow-y-auto pr-1">
+                {(catalog?.animatedBackgrounds || []).map((bg: AnimatedBgPresetItem) => {
+                  const active = blueprint.animatedBg.presetId === bg.id;
+                  return (
+                    <button
+                      key={bg.id}
+                      type="button"
+                      onClick={() => {
+                        setBlueprint((prev) => ({
+                          ...prev,
+                          animatedBg: {
+                            ...prev.animatedBg,
+                            presetId: bg.id,
+                            presetName: bg.name,
+                            cssTechnique: bg.cssTechnique
+                          }
+                        }));
+                        setActiveCanvasTab('landing');
+                      }}
+                      className={`w-full text-left px-2.5 py-1.5 rounded-md border text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                        active
+                          ? 'bg-zinc-900 text-white border-zinc-900 font-semibold'
+                          : 'bg-white text-zinc-700 border-zinc-200 hover:bg-zinc-50'
+                      }`}
+                    >
+                      <span className="truncate">{bg.name}</span>
+                      <span
+                        className={`text-[10px] px-1.5 py-0.5 rounded shrink-0 ml-2 ${
+                          active ? 'bg-white/15 text-white' : 'bg-zinc-100 text-zinc-500'
+                        }`}
+                      >
+                        {bg.badge}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Speed & Intensity Sliders */}
+            <div className="grid grid-cols-2 gap-2.5 pt-1">
+              <div>
+                <div className="flex justify-between text-[11px] mb-1">
+                  <span className="text-zinc-500">Kecepatan</span>
+                  <span className="font-mono font-semibold text-zinc-800">
+                    {blueprint.animatedBg.speed}x
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={0.5}
+                  max={2.5}
+                  step={0.25}
+                  value={blueprint.animatedBg.speed}
+                  onChange={(e) =>
+                    setBlueprint((prev) => ({
+                      ...prev,
+                      animatedBg: { ...prev.animatedBg, speed: Number(e.target.value) }
+                    }))
+                  }
+                  className="w-full accent-zinc-900"
+                />
+              </div>
+              <div>
+                <div className="flex justify-between text-[11px] mb-1">
+                  <span className="text-zinc-500">Intensitas</span>
+                  <span className="font-mono font-semibold text-zinc-800">
+                    {blueprint.animatedBg.intensity}%
+                  </span>
+                </div>
+                <input
+                  type="range"
+                  min={20}
+                  max={100}
+                  step={5}
+                  value={blueprint.animatedBg.intensity}
+                  onChange={(e) =>
+                    setBlueprint((prev) => ({
+                      ...prev,
+                      animatedBg: { ...prev.animatedBg, intensity: Number(e.target.value) }
+                    }))
+                  }
+                  className="w-full accent-zinc-900"
+                />
+              </div>
+            </div>
+
+            {/* Template Landing Page Preset */}
+            <div>
+              <label className="block text-[11px] font-medium text-zinc-500 mb-1">
+                Struktur Template Landing Page
+              </label>
+              <select
+                value={blueprint.landingPage.templateId}
+                onChange={(e) => {
+                  const tpl = (catalog?.landingTemplates || []).find(
+                    (t: LandingTemplateItem) => t.id === e.target.value
+                  );
+                  if (!tpl) return;
+                  const matchingBg = (catalog?.animatedBackgrounds || []).find(
+                    (b) => b.id === tpl.recommendedBg
+                  );
+                  setBlueprint((prev) => ({
+                    ...prev,
+                    animatedBg: matchingBg
+                      ? {
+                          ...prev.animatedBg,
+                          presetId: matchingBg.id,
+                          presetName: matchingBg.name,
+                          cssTechnique: matchingBg.cssTechnique
+                        }
+                      : prev.animatedBg,
+                    landingPage: {
+                      templateId: tpl.id,
+                      templateName: tpl.name,
+                      heroEyebrow: tpl.heroEyebrow,
+                      heroTitle: tpl.heroTitle,
+                      heroSubtitle: tpl.heroSubtitle,
+                      primaryCta: tpl.primaryCta,
+                      secondaryCta: tpl.secondaryCta,
+                      showPromptComposer: tpl.showPromptComposer,
+                      showPricingSection: tpl.showPricingSection,
+                      showFeatureBento: tpl.showFeatureBento,
+                      showStatsBar: tpl.showStatsBar
+                    }
+                  }));
+                  setActiveCanvasTab('landing');
+                }}
+                aria-label="Template Landing Page"
+                className="w-full px-2 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs font-medium text-zinc-900 outline-none"
+              >
+                {(catalog?.landingTemplates || []).map((tpl: LandingTemplateItem) => (
+                  <option key={tpl.id} value={tpl.id}>
+                    {tpl.name}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            {/* Landing Section Checkboxes */}
+            <div className="grid grid-cols-2 gap-1.5 pt-1 text-xs text-zinc-700">
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={blueprint.landingPage.showPromptComposer}
+                  onChange={(e) =>
+                    setBlueprint((prev) => ({
+                      ...prev,
+                      landingPage: { ...prev.landingPage, showPromptComposer: e.target.checked }
+                    }))
+                  }
+                  className="accent-zinc-900"
+                />
+                <span>Prompt Box</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={blueprint.landingPage.showStatsBar}
+                  onChange={(e) =>
+                    setBlueprint((prev) => ({
+                      ...prev,
+                      landingPage: { ...prev.landingPage, showStatsBar: e.target.checked }
+                    }))
+                  }
+                  className="accent-zinc-900"
+                />
+                <span>Bar Statistik</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={blueprint.landingPage.showFeatureBento}
+                  onChange={(e) =>
+                    setBlueprint((prev) => ({
+                      ...prev,
+                      landingPage: { ...prev.landingPage, showFeatureBento: e.target.checked }
+                    }))
+                  }
+                  className="accent-zinc-900"
+                />
+                <span>Bento Fitur</span>
+              </label>
+              <label className="flex items-center gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={blueprint.landingPage.showPricingSection}
+                  onChange={(e) =>
+                    setBlueprint((prev) => ({
+                      ...prev,
+                      landingPage: { ...prev.landingPage, showPricingSection: e.target.checked }
+                    }))
+                  }
+                  className="accent-zinc-900"
+                />
+                <span>Tabel Harga</span>
+              </label>
+            </div>
+
+            <label className="flex items-center gap-2 pt-1 text-xs text-zinc-700 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={blueprint.animatedBg.applyToLogin}
+                onChange={(e) =>
+                  setBlueprint((prev) => ({
+                    ...prev,
+                    animatedBg: { ...prev.animatedBg, applyToLogin: e.target.checked }
+                  }))
+                }
+                className="accent-zinc-900"
+              />
+              <span>Gunakan Animated BG juga di Layar Login</span>
+            </label>
+          </div>
+
           {/* Section 2: Skema Login & Autentikasi */}
           <div className="p-4 space-y-3">
             <div className="flex items-center justify-between">
@@ -1327,6 +1592,26 @@ export function App() {
                   }))
                 }
                 onSimulateSuccess={() => setActiveCanvasTab('workspace')}
+              />
+            )}
+
+            {activeCanvasTab === 'landing' && (
+              <LandingPreviewCanvas
+                blueprint={blueprint}
+                onUpdateLanding={(patch) =>
+                  setBlueprint((prev) => ({
+                    ...prev,
+                    landingPage: { ...prev.landingPage, ...patch }
+                  }))
+                }
+                onUpdateAnimatedBg={(patch) =>
+                  setBlueprint((prev) => ({
+                    ...prev,
+                    animatedBg: { ...prev.animatedBg, ...patch }
+                  }))
+                }
+                onNavigateToLogin={() => setActiveCanvasTab('login')}
+                onNavigateToWorkspace={() => setActiveCanvasTab('workspace')}
               />
             )}
 

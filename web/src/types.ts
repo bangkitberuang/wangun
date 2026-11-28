@@ -119,6 +119,59 @@ export interface Component21DevItem {
   description: string;
 }
 
+export interface AnimatedBgPresetItem {
+  id: string;
+  name: string;
+  source: string;
+  url: string;
+  badge: string;
+  description: string;
+  cssTechnique: string;
+  recommendedFor: string;
+}
+
+export interface LandingTemplateItem {
+  id: string;
+  name: string;
+  author: string;
+  url: string;
+  recommendedBg: string;
+  badge: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  primaryCta: string;
+  secondaryCta: string;
+  showPromptComposer: boolean;
+  showPricingSection: boolean;
+  showFeatureBento: boolean;
+  showStatsBar: boolean;
+}
+
+export interface AnimatedBgConfig {
+  presetId: string;
+  presetName: string;
+  cssTechnique: string;
+  speed: number;
+  intensity: number;
+  paused: boolean;
+  applyToLogin: boolean;
+}
+
+export interface LandingPageConfig {
+  templateId: string;
+  templateName: string;
+  heroEyebrow: string;
+  heroTitle: string;
+  heroSubtitle: string;
+  primaryCta: string;
+  secondaryCta: string;
+  showPromptComposer: boolean;
+  showPricingSection: boolean;
+  showFeatureBento: boolean;
+  showStatsBar: boolean;
+}
+
 export interface WysiwygBlock {
   id: string;
   type: BlockType;
@@ -182,6 +235,8 @@ export interface BlueprintPayload {
   typography: TypographyItem;
   shape: ShapeSettings;
   authSchema: AuthSchemaConfig;
+  animatedBg: AnimatedBgConfig;
+  landingPage: LandingPageConfig;
   selectedLandmark: string;
   blocks: WysiwygBlock[];
 }
@@ -197,11 +252,15 @@ export interface CatalogResponse {
     landmarks: number;
     loginPresets: number;
     componentMenu21Dev?: number;
+    animatedBackgrounds?: number;
+    landingTemplates?: number;
   };
   nalarLibraries: NalarLibrary[];
   techStacks: TechStackItem[];
   loginPresets: LoginPresetItem[];
   componentMenu21Dev?: Component21DevItem[];
+  animatedBackgrounds?: AnimatedBgPresetItem[];
+  landingTemplates?: LandingTemplateItem[];
   styles: UiStyleItem[];
   palettes: ColorPaletteItem[];
   typography: TypographyItem[];

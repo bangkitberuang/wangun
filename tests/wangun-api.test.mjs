@@ -31,6 +31,10 @@ test('CatalogService loads 17 NALAR libraries, 22 stacks, 80 styles, 194+ palett
   assert.equal(catalog.counts.typography, 74);
   assert.equal(catalog.counts.charts, 25);
   assert.equal(catalog.counts.componentMenu21Dev, 12);
+  assert.equal(catalog.counts.animatedBackgrounds, 8);
+  assert.equal(catalog.counts.landingTemplates, 4);
+  assert.ok(catalog.animatedBackgrounds.some((b) => b.id === 'aurora-liquid-mesh'));
+  assert.ok(catalog.landingTemplates.some((t) => t.id === 'ai-builder-landing'));
   assert.ok(catalog.componentMenu21Dev.some((c) => c.id === 'glass-toolbar'));
   assert.ok(catalog.componentMenu21Dev.some((c) => c.id === 'peak-chart'));
   assert.ok(catalog.loginPresets.some((p) => p.id === 'internal-split-sso'));

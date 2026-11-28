@@ -15,6 +15,7 @@ import {
 import { BlueprintPayload } from '../types';
 import { WangunLogo } from './WangunLogo';
 import { EcosystemFooter } from './EcosystemFooter';
+import { AnimatedBackgroundLayer } from './AnimatedBackgroundLayer';
 
 interface LoginPreviewCanvasProps {
   blueprint: BlueprintPayload;
@@ -258,9 +259,16 @@ export function LoginPreviewCanvas({
       </div>
 
       {/* Main Centered Login Card */}
-      <div className="flex-1 flex items-center justify-center p-6 sm:p-10">
+      <div className="flex-1 flex items-center justify-center p-6 sm:p-10 relative overflow-hidden">
+        {blueprint.animatedBg?.applyToLogin && (
+          <AnimatedBackgroundLayer
+            config={blueprint.animatedBg}
+            palette={palette}
+            isDark={isDark}
+          />
+        )}
         <div
-          className={`w-full ${
+          className={`relative z-10 w-full ${
             isSplit ? 'max-w-[920px]' : 'max-w-[460px]'
           } overflow-hidden transition-all duration-200 border`}
           style={{

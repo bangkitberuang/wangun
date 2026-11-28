@@ -31,3 +31,124 @@
     radial-gradient(circle at 15% 20%, rgba(29, 99, 220, 0.12) 0%, transparent 45%),
     radial-gradient(circle at 85% 80%, rgba(13, 148, 136, 0.10) 0%, transparent 45%);
 }
+
+/* ==========================================================================
+ * WANGUN Animated Background Keyframes (GPU Composited: transform & opacity)
+ * ========================================================================== */
+@keyframes wangunAuroraOrbit1 {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  33% {
+    transform: translate3d(55px, -28px, 0) scale(1.12);
+  }
+  66% {
+    transform: translate3d(-35px, 24px, 0) scale(0.94);
+  }
+}
+
+@keyframes wangunAuroraOrbit2 {
+  0%, 100% {
+    transform: translate3d(0px, 0px, 0) scale(1);
+  }
+  50% {
+    transform: translate3d(-65px, 35px, 0) scale(1.16);
+  }
+}
+
+@keyframes wangunPrismSweep {
+  0%, 100% {
+    transform: rotate(-8deg) scale(1.05) translate3d(-2%, 0, 0);
+    opacity: 0.78;
+  }
+  50% {
+    transform: rotate(6deg) scale(1.12) translate3d(3%, -2%, 0);
+    opacity: 1;
+  }
+}
+
+@keyframes wangunRipplePulse {
+  0% {
+    transform: scale(0.55);
+    opacity: 0.75;
+  }
+  70% {
+    transform: scale(1.35);
+    opacity: 0.18;
+  }
+  100% {
+    transform: scale(1.55);
+    opacity: 0;
+  }
+}
+
+@keyframes wangunGridScroll {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 0px 48px;
+  }
+}
+
+@keyframes wangunConstellationFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(14px, -12px, 0);
+  }
+}
+
+@keyframes wangunCloudDrift {
+  0% {
+    background-position: 0px 0px;
+  }
+  100% {
+    background-position: 320px 0px;
+  }
+}
+
+.anim-aurora-1 {
+  animation: wangunAuroraOrbit1 var(--anim-duration, 10s) ease-in-out infinite;
+}
+.anim-aurora-2 {
+  animation: wangunAuroraOrbit2 calc(var(--anim-duration, 10s) * 1.25) ease-in-out infinite;
+}
+.anim-prism-sweep {
+  animation: wangunPrismSweep var(--anim-duration, 9s) ease-in-out infinite;
+}
+.anim-ripple-1 {
+  animation: wangunRipplePulse var(--anim-duration, 6s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+}
+.anim-ripple-2 {
+  animation: wangunRipplePulse var(--anim-duration, 6s) cubic-bezier(0.16, 1, 0.3, 1) infinite;
+  animation-delay: calc(var(--anim-duration, 6s) * 0.45);
+}
+.anim-grid-scroll {
+  animation: wangunGridScroll calc(var(--anim-duration, 8s) * 0.35) linear infinite;
+}
+.anim-constellation {
+  animation: wangunConstellationFloat var(--anim-duration, 8s) ease-in-out infinite;
+}
+.anim-cloud-drift {
+  animation: wangunCloudDrift calc(var(--anim-duration, 14s) * 1.8) linear infinite;
+}
+
+.anim-paused,
+.anim-paused * {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .anim-aurora-1,
+  .anim-aurora-2,
+  .anim-prism-sweep,
+  .anim-ripple-1,
+  .anim-ripple-2,
+  .anim-grid-scroll,
+  .anim-constellation,
+  .anim-cloud-drift {
+    animation: none !important;
+  }
+}

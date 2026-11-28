@@ -133,6 +133,9 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
   --radius-control: ${Math.max(6, Math.round((s.borderRadius ?? 16) * 0.6))}px;
   --glass-blur: ${s.glassBlur ?? 12}px;
   --content-density: ${s.density || 'comfortable'};
+  --bg-motion-preset: '${bp.animatedBg?.presetId || 'aurora-liquid-mesh'}';
+  --bg-motion-speed: ${bp.animatedBg?.speed ?? 1}s;
+  --bg-motion-intensity: ${((bp.animatedBg?.intensity ?? 70) / 100).toFixed(2)};
 }
 `;
   }
@@ -143,6 +146,8 @@ ${t.googleFontsUrl ? `@import url('${t.googleFontsUrl}');\n` : ''}
     const s = bp.shape || {};
     const st = bp.style || {};
     const auth = bp.authSchema || {};
+    const animBg = bp.animatedBg || {};
+    const landing = bp.landingPage || {};
     const blocks = Array.isArray(bp.blocks) ? bp.blocks : [];
     const libs = Array.isArray(bp.selectedLibraries) ? bp.selectedLibraries : [];
 
@@ -207,6 +212,20 @@ ${libs.length > 0 ? libs.map((id) => `- \`${id}\``).join('\n') : '- `lucide-icon
 - **Radius Kontrol/Input (\`--radius-control\`):** \`${Math.max(6, Math.round((s.borderRadius ?? 16) * 0.6))}px\`
 - **Backdrop Blur (\`--glass-blur\`):** \`${s.glassBlur ?? 12}px\`
 - **Kepadatan Layout:** \`${s.density || 'comfortable'}\`
+
+---
+
+## 3B. Kontrak Animated Background & Landing Page
+- **Preset Animated Background:** **${animBg.presetName || 'Aurora Liquid Glass Mesh'}** (\`${animBg.presetId || 'aurora-liquid-mesh'}\`)
+- **Teknik Implementasi Animasi Latar:** ${animBg.cssTechnique || 'Animated radial-gradient blobs + backdrop-filter blur + GPU transform'}
+- **Kecepatan & Intensitas Animasi:** Speed \`${animBg.speed ?? 1}x\` · Intensitas Opasitas \`${animBg.intensity ?? 70}%\` · Terapkan juga di Layar Login: \`${animBg.applyToLogin ? 'YA' : 'TIDAK'}\`
+- **Aksesibilitas Motion:** Wajib menghormati \`@media (prefers-reduced-motion: reduce)\` untuk merender state statis yang tenang bagi pengguna sensitif gerak.
+- **Template Landing Page:** **${landing.templateName || 'AI App Builder & Prompt Composer Landing'}** (\`${landing.templateId || 'ai-builder-landing'}\`)
+  - **Eyebrow / Badge Hero:** \`${landing.heroEyebrow || 'Platform Otomasi & Generasi Antarmuka'}\`
+  - **Headline Utama Landing Page:** \`${landing.heroTitle || bp.projectName || 'Bangun Aplikasi Produksi dari Kontrak Visual Anda'}\`
+  - **Subheadline Landing Page:** ${landing.heroSubtitle || bp.projectSubtitle || '-'}
+  - **Tombol CTA Primer & Sekunder:** \`[${landing.primaryCta || 'Mulai Sekarang'}]\` · \`[${landing.secondaryCta || 'Eksplorasi'}]\`
+  - **Seksi Landing Page Aktif:** Prompt Composer (\`${landing.showPromptComposer ? 'ON' : 'OFF'}\`) · Bar Statistik (\`${landing.showStatsBar !== false ? 'ON' : 'OFF'}\`) · Bento Fitur (\`${landing.showFeatureBento !== false ? 'ON' : 'OFF'}\`) · Tabel Harga Bulanan/Tahunan (\`${landing.showPricingSection ? 'ON' : 'OFF'}\`)
 
 ---
 

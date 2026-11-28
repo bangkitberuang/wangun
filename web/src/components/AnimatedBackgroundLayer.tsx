@@ -240,7 +240,128 @@ export function AnimatedBackgroundLayer({
         </>
       )}
 
-      {/* 8. CLEAN STATIC ARCHITECTURAL SURFACE */}
+      {/* 8. RADIAL-DAMPED 56PX ARCHITECTURAL GRID (Maliki Studio · GayaTutorV2) */}
+      {presetId === 'maliki-dark-damped-grid' && (
+        <>
+          <div
+            className="absolute inset-0"
+            style={{
+              backgroundImage: `linear-gradient(to right, ${primary}${
+                isDark ? '2E' : '1F'
+              } 1px, transparent 1px), linear-gradient(to bottom, ${secondary}${
+                isDark ? '2E' : '1F'
+              } 1px, transparent 1px)`,
+              backgroundSize: '56px 56px'
+            }}
+          />
+          {/* Center Radial Damping Mask so foreground typography remains crisp */}
+          <div
+            className="absolute inset-0"
+            style={{
+              background: isDark
+                ? 'radial-gradient(ellipse 68% 54% at 50% 34%, rgba(7, 9, 15, 0.72) 0%, rgba(7, 9, 15, 0.15) 75%, transparent 100%)'
+                : 'radial-gradient(ellipse 68% 54% at 50% 34%, rgba(255, 255, 255, 0.78) 0%, rgba(255, 255, 255, 0.15) 75%, transparent 100%)'
+            }}
+          />
+          <div
+            className="anim-aurora-1 absolute -top-24 left-1/2 -translate-x-1/2 w-[540px] h-[260px] rounded-full blur-3xl"
+            style={{
+              background: `radial-gradient(circle, ${primary}38 0%, ${secondary}24 60%, transparent 85%)`
+            }}
+          />
+        </>
+      )}
+
+      {/* 9. 3D POP-UP CARDSTOCK PAPERCRAFT LAYERS (xikhar/papercraft) */}
+      {presetId === 'papercraft-cardstock-layers' && (
+        <svg
+          viewBox="0 0 1200 600"
+          className="w-full h-full object-cover"
+          preserveAspectRatio="none"
+          xmlns="http://www.w3.org/2000/svg"
+        >
+          <defs>
+            <filter id="paper-cut-shadow" x="-10%" y="-10%" width="120%" height="120%">
+              <feDropShadow
+                dx="0"
+                dy="-6"
+                stdDeviation="8"
+                floodColor={isDark ? '#000000' : primary}
+                floodOpacity={isDark ? '0.45' : '0.18'}
+              />
+            </filter>
+          </defs>
+          <g className="anim-aurora-1" filter="url(#paper-cut-shadow)">
+            <path
+              d="M0 390 C 260 340, 460 440, 740 370 C 960 315, 1080 365, 1200 340 L 1200 600 L 0 600 Z"
+              fill={primary}
+              fillOpacity={isDark ? '0.24' : '0.14'}
+              stroke={primary}
+              strokeOpacity="0.45"
+              strokeWidth="1.5"
+            />
+          </g>
+          <g className="anim-aurora-2" filter="url(#paper-cut-shadow)">
+            <path
+              d="M0 455 C 220 495, 510 395, 810 445 C 1010 478, 1110 430, 1200 440 L 1200 600 L 0 600 Z"
+              fill={secondary}
+              fillOpacity={isDark ? '0.28' : '0.16'}
+              stroke={secondary}
+              strokeOpacity="0.5"
+              strokeWidth="1.5"
+            />
+          </g>
+          <g filter="url(#paper-cut-shadow)">
+            <path
+              d="M0 520 C 310 485, 620 545, 920 500 C 1070 478, 1150 510, 1200 505 L 1200 600 L 0 600 Z"
+              fill={accent}
+              fillOpacity={isDark ? '0.22' : '0.14'}
+              stroke={accent}
+              strokeOpacity="0.55"
+              strokeWidth="1.5"
+            />
+          </g>
+        </svg>
+      )}
+
+      {/* 10. MINIMALIST ATMOSPHERIC SOLAR HORIZON (@artzenne · Violet Haze & Solar Peak) */}
+      {presetId === 'artzenne-solar-horizon' && (
+        <>
+          <div
+            className="absolute inset-0"
+            style={{
+              background: `linear-gradient(180deg, ${primary}${isDark ? '38' : '22'} 0%, ${secondary}${
+                isDark ? '2E' : '1A'
+              } 52%, ${accent}${isDark ? '28' : '18'} 100%)`
+            }}
+          />
+          <div
+            className="anim-aurora-1 absolute top-14 left-1/2 -translate-x-1/2 w-[320px] h-[320px] rounded-full blur-2xl"
+            style={{
+              background: `radial-gradient(circle, ${accent}${isDark ? '55' : '42'} 0%, ${primary}22 58%, transparent 78%)`
+            }}
+          />
+          <svg
+            viewBox="0 0 1200 320"
+            className="absolute inset-x-0 bottom-0 w-full h-44 object-cover"
+            preserveAspectRatio="none"
+            xmlns="http://www.w3.org/2000/svg"
+          >
+            <path
+              d="M0 240 L 220 155 L 430 225 L 690 120 L 940 215 L 1110 165 L 1200 205 L 1200 320 L 0 320 Z"
+              fill={primary}
+              fillOpacity={isDark ? '0.24' : '0.13'}
+            />
+            <path
+              d="M0 275 L 310 195 L 570 255 L 860 175 L 1200 245 L 1200 320 L 0 320 Z"
+              fill={secondary}
+              fillOpacity={isDark ? '0.3' : '0.16'}
+            />
+          </svg>
+        </>
+      )}
+
+      {/* 11. CLEAN STATIC ARCHITECTURAL SURFACE */}
       {presetId === 'clean-static-minimal' && (
         <div
           className="absolute top-0 inset-x-0 h-64"

@@ -30,13 +30,16 @@ test('CatalogService loads 17 NALAR libraries, 22 stacks, 80 styles, 194+ palett
   assert.ok(catalog.counts.palettes >= 194);
   assert.equal(catalog.counts.typography, 74);
   assert.equal(catalog.counts.charts, 25);
-  assert.equal(catalog.counts.componentMenu21Dev, 12);
-  assert.equal(catalog.counts.animatedBackgrounds, 8);
+  assert.equal(catalog.counts.componentMenu21Dev, 16);
+  assert.equal(catalog.counts.animatedBackgrounds, 11);
   assert.equal(catalog.counts.landingTemplates, 4);
   assert.ok(catalog.animatedBackgrounds.some((b) => b.id === 'aurora-liquid-mesh'));
+  assert.ok(catalog.animatedBackgrounds.some((b) => b.id === 'maliki-dark-damped-grid'));
+  assert.ok(catalog.animatedBackgrounds.some((b) => b.id === 'papercraft-cardstock-layers'));
   assert.ok(catalog.landingTemplates.some((t) => t.id === 'ai-builder-landing'));
   assert.ok(catalog.componentMenu21Dev.some((c) => c.id === 'glass-toolbar'));
-  assert.ok(catalog.componentMenu21Dev.some((c) => c.id === 'peak-chart'));
+  assert.ok(catalog.componentMenu21Dev.some((c) => c.id === 'generative-ai-loader'));
+  assert.ok(catalog.componentMenu21Dev.some((c) => c.id === 'oversight-revenue-token-pulse'));
   assert.ok(catalog.loginPresets.some((p) => p.id === 'internal-split-sso'));
   assert.ok(catalog.loginPresets.some((p) => p.id === 'public-deferred-modular'));
 });
@@ -69,7 +72,7 @@ test('BlueprintService & API: preview, apply, reload blueprint, save Logo/Favico
     const healthRes = await fetch(`${baseUrl}/api/health`);
     assert.equal(healthRes.status, 200);
     const health = await healthRes.json();
-    assert.equal(health.counts.componentMenu21Dev, 12);
+    assert.equal(health.counts.componentMenu21Dev, 16);
 
     // 1. Reject path traversal
     const traversalRes = await fetch(`${baseUrl}/api/blueprints/apply`, {

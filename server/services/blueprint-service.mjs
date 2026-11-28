@@ -270,7 +270,18 @@ ${enabledBlocks
 
 ---
 
-## 8. Standar Footer Ekosistem
+## 8. Standar UX Perceived Performance, 4 Interaction States & Linter Anti-Slop
+- **Perceived Performance (\`@iamkakoy\` Standard):** Wajib menerapkan **Skeleton Loading** (shimmer instan) dan **Lazy Loading** pada komponen berat agar aplikasi tidak pernah menampilkan layar kosong saat mengambil data.
+- **4 Interaction States Wajib:** Setiap halaman, tabel, dan komponen asinkron wajib memiliki:
+  1. \`Loading State\` (Skeleton shimmer atau komponen \`generative-loaders\` untuk streaming teks/aktivitas AI).
+  2. \`Empty State\` (Penjelasan jujur saat data kosong + tombol aksi pertama yang jelas).
+  3. \`Error State\` (Menjelaskan apa yang gagal, alasan teknis singkat, dan tombol coba lagi / langkah pemulihan).
+  4. \`Success State\` (Konfirmasi visual terukur lengkap dengan aksi \`Undo\` bila mengubah status penting).
+- **Deterministic Design Linter (\`@enmera/ai-design-check\` — 147 Rules):** Wajib lulus pemeriksaan \`npx @enmera/ai-design-check\` (dilarang menghapus \`focus-ring\` tanpa pengganti aksesibilitas, dilarang ukuran mikro arbitrer di luar skala tipografi, dan dilarang huruf kapital dekoratif berlebihan).
+
+---
+
+## 9. Standar Footer Ekosistem
 - Menyertakan footer aplikasi dengan versi dan badge **\`[BANGKIT] Beruang Ecosystem\`**.
 `;
   }

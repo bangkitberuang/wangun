@@ -458,6 +458,54 @@ export const COMPONENT_MENU_21DEV = [
     variant: 'default',
     colSpan: 12,
     description: 'Formulir input dua kolom dengan label eksplisit, helper text, dan tombol aksi primer tunggal.'
+  },
+  {
+    id: 'generative-ai-loader',
+    name: 'Generative AI Loader & 4-State UX Matrix',
+    author: '@rammcodes_ / @iamkakoy',
+    source: 'generativeloaders.com',
+    url: 'https://generativeloaders.com',
+    category: 'AI & Micro-Interaction',
+    blockType: 'cards',
+    variant: 'generative-ai-loader',
+    colSpan: 12,
+    description: '46 pola animasi streaming AI (Decode, Typewriter, Skeleton Shimmer, MCP Tool Activity) dipadukan dengan simulasi 4 Interaction States wajib (Loading, Empty, Error, Success).'
+  },
+  {
+    id: 'oversight-revenue-token-pulse',
+    name: 'Oversight Supply — AI Token & Revenue Pulse',
+    author: '@oversightstudio',
+    source: 'Oversight Supply (.tsx)',
+    url: 'https://supply.madebyoversight.com/components',
+    category: 'Chart & KPI',
+    blockType: 'kpi',
+    variant: 'oversight-revenue-token-pulse',
+    colSpan: 12,
+    description: 'Komponen dashboard single-file .tsx dari 300 koleksi Oversight Supply untuk memantau Usage Meters, Revenue Pulse, dan kuota Token AI secara real-time.'
+  },
+  {
+    id: 'crest-stress-heatmap',
+    name: 'Crest Capital — 2D Stress Test Heatmap & Gauge',
+    author: '@_code_and_chill_',
+    source: 'Pilar 03 Bank Inspirasi',
+    url: 'https://www.instagram.com/reel/Dfo0F0Pvo4Y/',
+    category: 'Chart & KPI',
+    blockType: 'chart',
+    variant: 'crest-stress-heatmap',
+    colSpan: 6,
+    description: 'Matriks heatmap 2D Stress Test Grid (+50..+250 bps vs penurunan nilai -5%..-15%) lengkap dengan semi-circular speedometer gauge LTV.'
+  },
+  {
+    id: 'sylva-smoked-kanban',
+    name: 'Sylva CRM — Smoked Glass Deal Board & Next Move',
+    author: '@_code_and_chill_',
+    source: 'Pilar 03 Bank Inspirasi',
+    url: 'https://demo.codeandchill.store/sylva/',
+    category: 'Workspace & Tabel',
+    blockType: 'table',
+    variant: 'sylva-smoked-kanban',
+    colSpan: 12,
+    description: 'Papan Kanban Smoked Forest Glass dengan 1px specular top rim, kartu rekomendasi NEXT BEST MOVE, dan otomasi Quote Accepted -> Deal Won + Undo.'
   }
 ];
 
@@ -538,6 +586,39 @@ export const ANIMATED_BG_PRESETS = [
       'Lapisan awan batik Megamendung vektor yang melayang perlahan secara horizontal (parallax drift) dengan pendaran warna tema.',
     cssTechnique: 'Dual-layer SVG Megamendung pattern with continuous horizontal keyframe drift',
     recommendedFor: 'Portal Pemerintahan, Layanan Publik Jawa Barat, Platform Edukasi'
+  },
+  {
+    id: 'maliki-dark-damped-grid',
+    name: 'Radial-Damped 56px Architectural Grid',
+    source: 'Maliki Studio · GayaTutorV2',
+    url: 'https://malikisaputra.biz.id',
+    badge: '56px Dark Grid',
+    description:
+      'Grid struktural 56px × 56px bergaya terminal teknis dengan peredam radial-gradient di tengah layar agar tipografi utama tetap sangat tajam dan mudah dibaca.',
+    cssTechnique: '56px linear-gradient hairline grid + center radial-gradient(ellipse at 50% 30%) damping mask + subtle cyan/indigo pulse',
+    recommendedFor: 'AI Coding Studio, Developer Docs, Command Center, Vibe Coding Portal'
+  },
+  {
+    id: 'papercraft-cardstock-layers',
+    name: '3D Pop-Up Cardstock Papercraft Layers',
+    source: 'xikhar/papercraft · GitHub',
+    url: 'https://github.com/xikhar/papercraft',
+    badge: '3D Papercraft',
+    description:
+      'Lapisan kertas lipat matte 3D (pop-up cardstock) dengan tepi potongan bercahaya halus, bayangan lembut mengikuti warna tema, dan gerak engsel organik.',
+    cssTechnique: 'Multi-layer SVG matte cardstock contours + 1px specular cut-edge highlight + world-tinted drop-shadow',
+    recommendedFor: 'Creative Product Launch, Interactive Storytelling, Educational Showcase'
+  },
+  {
+    id: 'artzenne-solar-horizon',
+    name: 'Minimalist Atmospheric Solar Horizon',
+    source: '@artzenne · Violet Haze & Solar Peak',
+    url: 'https://www.threads.com/@artzenne/post/DgQpnwyDyCm',
+    badge: 'Solar Horizon',
+    description:
+      'Gradasi atmosferik lanskap minimalis dengan pendaran cakrawala lembut dan siluet puncak geometris yang tenang.',
+    cssTechnique: 'Multi-stop atmospheric linear/radial gradient + floating solar halo + clean horizon silhouette',
+    recommendedFor: 'Minimalist SaaS, Goal Tracker, Productivity & Wellness App'
   },
   {
     id: 'clean-static-minimal',
@@ -712,6 +793,48 @@ export class CatalogService {
         destructive: '#DC2626',
         ring: '#059669',
         notes: 'Hijau zamrud #059669 dengan permukaan putih bersih dan aksen biru langit.'
+      },
+      {
+        id: 'maliki-dark-grid',
+        no: -2,
+        productType: 'Maliki Dark Grid — Cyan & Indigo Terminal',
+        primary: '#0891B2',
+        onPrimary: '#FFFFFF',
+        secondary: '#6366F1',
+        onSecondary: '#FFFFFF',
+        accent: '#10B981',
+        onAccent: '#0F172A',
+        background: '#F3F6FB',
+        foreground: '#07090F',
+        card: '#FFFFFF',
+        cardForeground: '#07090F',
+        muted: '#E6EFF8',
+        mutedForeground: '#475569',
+        border: '#CBD5E1',
+        destructive: '#EF4444',
+        ring: '#22D3EE',
+        notes: 'Terinspirasi GayaTutorV2 Maliki Studio (Cyan #0891B2/#22D3EE, Indigo #6366F1, Emerald #10B981, Space Grotesk + JetBrains Mono).'
+      },
+      {
+        id: 'sylva-smoked-forest',
+        no: -3,
+        productType: 'Sylva Smoked Forest Glass — Emerald & Sky',
+        primary: '#15803D',
+        onPrimary: '#FFFFFF',
+        secondary: '#0284C7',
+        onSecondary: '#FFFFFF',
+        accent: '#EA580C',
+        onAccent: '#FFFFFF',
+        background: '#F4F7F4',
+        foreground: '#111513',
+        card: '#FFFFFF',
+        cardForeground: '#111513',
+        muted: '#E7EFE9',
+        mutedForeground: '#4B5563',
+        border: '#D1DDD4',
+        destructive: '#DC2626',
+        ring: '#15803D',
+        notes: 'Terinspirasi Sylva CRM Smoked Forest Glass (@_code_and_chill_ — Urbanist, radius 22px, 1px specular top rim).'
       }
     ];
 

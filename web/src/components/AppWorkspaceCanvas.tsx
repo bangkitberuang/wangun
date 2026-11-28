@@ -62,6 +62,10 @@ export function AppWorkspaceCanvas({
   const [formEntryName, setFormEntryName] = useState('Pembaruan Konfigurasi Layanan');
   const [formUnitName, setFormUnitName] = useState('Divisi Sistem Informasi');
   const [selectedDocId, setSelectedDocId] = useState('DOC-101');
+  const [aiLoaderMode, setAiLoaderMode] = useState<'decode' | 'skeleton' | 'mcp-tool'>('decode');
+  const [uxInteractionState, setUxInteractionState] = useState<'loading' | 'empty' | 'error' | 'success'>('loading');
+  const [wonDealIndices, setWonDealIndices] = useState<number[]>([]);
+  const [selectedStressCell, setSelectedStressCell] = useState<string>('+150 bps / -10%');
   const [canvasFeedback, setCanvasFeedback] = useState<string | null>(null);
 
   const { palette, shape, typography, blocks, brandAssets } = blueprint;
@@ -857,7 +861,85 @@ export function AppWorkspaceCanvas({
                     </div>
                   )}
 
-                  {block.type === 'kpi' && block.variant !== 'glassy-dashboard' && (
+                  {block.type === 'kpi' && block.variant === 'oversight-revenue-token-pulse' && (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-bold">{block.title}</h4>
+                          <p className="text-[11px]" style={{ color: textSub }}>
+                            Oversight Supply .tsx — Usage Meters & AI Token Pulse (@oversightstudio)
+                          </p>
+                        </div>
+                        <button
+                          type="button"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            showToast('Metrik Oversight Supply diperbarui (Real-time Telemetry)');
+                          }}
+                          className="px-2.5 py-1 text-[11px] font-semibold border cursor-pointer"
+                          style={{ borderRadius: controlRadius, borderColor: borderCol, color: palette.primary }}
+                        >
+                          Sinkronkan Telemetry
+                        </button>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {[
+                          {
+                            title: 'AI Token Throughput',
+                            metric: '1,84M / 2,5M tok',
+                            pct: 74,
+                            sub: 'Latency p95: 182ms · Cache Hit 68%',
+                            col: palette.primary
+                          },
+                          {
+                            title: 'Operational Pulse',
+                            metric: '99,94% Uptime',
+                            pct: 99,
+                            sub: '286 eksekusi aktif hari ini',
+                            col: palette.secondary
+                          },
+                          {
+                            title: 'Cost & Quota Guard',
+                            metric: 'Hemat 36,2%',
+                            pct: 64,
+                            sub: 'Turnpack & Context Caching aktif',
+                            col: palette.accent
+                          }
+                        ].map((m, idx) => (
+                          <div
+                            key={idx}
+                            className="p-3.5 border space-y-2"
+                            style={{
+                              borderRadius: controlRadius,
+                              backgroundColor: mutedBg,
+                              borderColor: borderCol
+                            }}
+                          >
+                            <div className="flex items-center justify-between text-[11px]">
+                              <span style={{ color: textSub }}>{m.title}</span>
+                              <span className="font-mono font-bold" style={{ color: m.col }}>
+                                {m.pct}%
+                              </span>
+                            </div>
+                            <div className="text-sm font-extrabold tracking-tight">{m.metric}</div>
+                            <div className="w-full h-1.5 rounded-full bg-black/10 overflow-hidden">
+                              <div
+                                className="h-full rounded-full"
+                                style={{ width: `${m.pct}%`, backgroundColor: m.col }}
+                              />
+                            </div>
+                            <div className="text-[10px]" style={{ color: textSub }}>
+                              {m.sub}
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {block.type === 'kpi' &&
+                    block.variant !== 'glassy-dashboard' &&
+                    block.variant !== 'oversight-revenue-token-pulse' && (
                     <div>
                       <div
                         className="flex items-center justify-between pb-3 mb-3 border-b"
@@ -1072,9 +1154,114 @@ export function AppWorkspaceCanvas({
                     </div>
                   )}
 
+                  {block.type === 'table' && block.variant === 'sylva-smoked-kanban' && (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-bold">{block.title}</h4>
+                          <p className="text-[11px]" style={{ color: textSub }}>
+                            Sylva CRM Smoked Forest Glass — Deal Board & Next Best Move (@_code_and_chill_)
+                          </p>
+                        </div>
+                        {wonDealIndices.length > 0 && (
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setWonDealIndices([]);
+                              showToast('Undo berhasil: Status proposal dikembalikan ke Quote Review');
+                            }}
+                            className="px-2.5 py-1 text-[11px] font-semibold border cursor-pointer"
+                            style={{ borderRadius: controlRadius, borderColor: borderCol, color: palette.primary }}
+                          >
+                            Undo Perubahan ({wonDealIndices.length})
+                          </button>
+                        )}
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {[
+                          {
+                            name: 'Integrasi SSO Lintas OPD',
+                            value: 'Prioritas Tinggi',
+                            nextMove: 'NEXT BEST MOVE: Konfirmasi endpoint OIDC callback'
+                          },
+                          {
+                            name: 'Migrasi Portal Layanan Publik',
+                            value: 'Tahap Finalisasi',
+                            nextMove: 'NEXT BEST MOVE: Verifikasi sertifikat & uji beban'
+                          },
+                          {
+                            name: 'Otomasi Pelaporan Triwulan',
+                            value: 'Siap Rilis',
+                            nextMove: 'NEXT BEST MOVE: Setujui jadwal rilis produksi'
+                          }
+                        ].map((deal, idx) => {
+                          const isWon = wonDealIndices.includes(idx);
+                          return (
+                            <div
+                              key={idx}
+                              className="p-3.5 border flex flex-col justify-between gap-2.5"
+                              style={{
+                                borderRadius: controlRadius,
+                                backgroundColor: mutedBg,
+                                borderColor: isWon ? palette.primary : borderCol,
+                                boxShadow: 'inset 0 1px 0 rgba(255,255,255,0.22)'
+                              }}
+                            >
+                              <div className="space-y-1">
+                                <div className="flex items-center justify-between text-[10px]">
+                                  <span
+                                    className="font-bold px-2 py-0.5 rounded"
+                                    style={{
+                                      backgroundColor: cardBg,
+                                      color: isWon ? '#15803D' : palette.primary
+                                    }}
+                                  >
+                                    {isWon ? 'DEAL WON / AKTIF' : deal.value}
+                                  </span>
+                                  <span className="font-mono" style={{ color: textSub }}>
+                                    #{idx + 101}
+                                  </span>
+                                </div>
+                                <div className="text-xs font-bold pt-0.5">{deal.name}</div>
+                                <div className="text-[11px] leading-snug" style={{ color: textSub }}>
+                                  {deal.nextMove}
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  setWonDealIndices((prev) =>
+                                    prev.includes(idx) ? prev.filter((i) => i !== idx) : [...prev, idx]
+                                  );
+                                  showToast(
+                                    isWon
+                                      ? `Status dikembalikan: ${deal.name}`
+                                      : `Quote Accepted → Deal Won: ${deal.name}`
+                                  );
+                                }}
+                                className="w-full py-1.5 text-[11px] font-semibold cursor-pointer transition-colors"
+                                style={{
+                                  borderRadius: controlRadius,
+                                  backgroundColor: isWon ? cardBg : palette.primary,
+                                  color: isWon ? textMain : palette.onPrimary,
+                                  border: isWon ? `1px solid ${borderCol}` : 'none'
+                                }}
+                              >
+                                {isWon ? 'Batalkan Status Won' : 'Quote Accepted → Deal Won'}
+                              </button>
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
                   {block.type === 'table' &&
                     block.variant !== 'schedule-approval-queue' &&
-                    block.variant !== 'coma-marketing-workspace' && (
+                    block.variant !== 'coma-marketing-workspace' &&
+                    block.variant !== 'sylva-smoked-kanban' && (
                       <div>
                         <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                           <div>
@@ -1244,7 +1431,61 @@ export function AppWorkspaceCanvas({
                     </div>
                   )}
 
-                  {block.type === 'chart' && block.variant !== 'peak-chart' && (
+                  {block.type === 'chart' && block.variant === 'crest-stress-heatmap' && (
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-bold">{block.title}</h4>
+                          <p className="text-[11px]" style={{ color: textSub }}>
+                            Crest Capital 2D Stress Test Grid & LTV Gauge (@_code_and_chill_)
+                          </p>
+                        </div>
+                        <span
+                          className="text-[11px] font-mono font-bold px-2 py-0.5 rounded"
+                          style={{ backgroundColor: mutedBg, color: palette.primary }}
+                        >
+                          LTV: 63,8% ({selectedStressCell})
+                        </span>
+                      </div>
+                      <div className="grid grid-cols-3 gap-1.5 text-[11px]">
+                        {[
+                          { label: '+50 bps / -5%', score: 'Aman (58%)', col: '#16A34A' },
+                          { label: '+150 bps / -10%', score: 'Moderat (63,8%)', col: palette.primary },
+                          { label: '+250 bps / -15%', score: 'Waspada (74%)', col: '#D97706' }
+                        ].map((cell) => {
+                          const active = selectedStressCell === cell.label;
+                          return (
+                            <button
+                              key={cell.label}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedStressCell(cell.label);
+                                showToast(`Simulasi Stress Grid dipilih: ${cell.label} → ${cell.score}`);
+                              }}
+                              className="p-2.5 border text-left cursor-pointer transition-all"
+                              style={{
+                                borderRadius: controlRadius,
+                                backgroundColor: active ? mutedBg : cardBg,
+                                borderColor: active ? cell.col : borderCol
+                              }}
+                            >
+                              <div className="font-mono text-[10px]" style={{ color: textSub }}>
+                                {cell.label}
+                              </div>
+                              <div className="font-bold text-xs mt-0.5" style={{ color: cell.col }}>
+                                {cell.score}
+                              </div>
+                            </button>
+                          );
+                        })}
+                      </div>
+                    </div>
+                  )}
+
+                  {block.type === 'chart' &&
+                    block.variant !== 'peak-chart' &&
+                    block.variant !== 'crest-stress-heatmap' && (
                     <div>
                       <div className="flex items-center justify-between mb-3">
                         <div>
@@ -1420,7 +1661,185 @@ export function AppWorkspaceCanvas({
                   )}
 
                   {/* 7. CARDS & SPLIT-PANEL */}
-                  {block.type === 'cards' && (
+                  {block.type === 'cards' && block.variant === 'generative-ai-loader' && (
+                    <div className="space-y-3">
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <div>
+                          <h4 className="text-xs sm:text-sm font-bold">{block.title}</h4>
+                          <p className="text-[11px]" style={{ color: textSub }}>
+                            Generative Loaders (46 Pola AI) & 4 Interaction States Wajib (@rammcodes_ / @iamkakoy)
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1">
+                          {(
+                            [
+                              { id: 'loading', label: '1. Loading' },
+                              { id: 'empty', label: '2. Empty' },
+                              { id: 'error', label: '3. Error' },
+                              { id: 'success', label: '4. Success' }
+                            ] as const
+                          ).map((st) => (
+                            <button
+                              key={st.id}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setUxInteractionState(st.id);
+                                showToast(`Pratinjau Interaction State: ${st.label}`);
+                              }}
+                              className="px-2.5 py-1 text-[11px] font-semibold border cursor-pointer"
+                              style={{
+                                borderRadius: controlRadius,
+                                backgroundColor:
+                                  uxInteractionState === st.id ? palette.primary : 'transparent',
+                                color: uxInteractionState === st.id ? palette.onPrimary : textSub,
+                                borderColor: borderCol
+                              }}
+                            >
+                              {st.label}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+
+                      {uxInteractionState === 'loading' && (
+                        <div
+                          className="p-3.5 border space-y-2.5"
+                          style={{
+                            borderRadius: controlRadius,
+                            backgroundColor: mutedBg,
+                            borderColor: borderCol
+                          }}
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <span className="text-xs font-bold">
+                              Mode Generative Loader:{' '}
+                              <code className="font-mono text-[11px]">{aiLoaderMode}</code>
+                            </span>
+                            <div className="flex items-center gap-1">
+                              {(
+                                [
+                                  { id: 'decode', label: '01 Decode Stream' },
+                                  { id: 'skeleton', label: '03 Skeleton Shimmer' },
+                                  { id: 'mcp-tool', label: 'MCP Tool Activity' }
+                                ] as const
+                              ).map((mode) => (
+                                <button
+                                  key={mode.id}
+                                  type="button"
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    setAiLoaderMode(mode.id);
+                                    showToast(`Pola Generative Loader: ${mode.label}`);
+                                  }}
+                                  className="px-2 py-0.5 text-[10px] font-semibold border cursor-pointer"
+                                  style={{
+                                    borderRadius: controlRadius,
+                                    backgroundColor:
+                                      aiLoaderMode === mode.id ? cardBg : 'transparent',
+                                    color: aiLoaderMode === mode.id ? palette.primary : textSub,
+                                    borderColor: borderCol
+                                  }}
+                                >
+                                  {mode.label}
+                                </button>
+                              ))}
+                            </div>
+                          </div>
+                          {aiLoaderMode === 'decode' && (
+                            <div className="font-mono text-xs p-2.5 rounded border" style={{ backgroundColor: cardBg, borderColor: borderCol }}>
+                              <span style={{ color: palette.primary }}>▋</span> Menyusun kontrak token CSS & memverifikasi 147 aturan <code className="font-semibold">@enmera/ai-design-check</code>...
+                            </div>
+                          )}
+                          {aiLoaderMode === 'skeleton' && (
+                            <div className="space-y-2">
+                              <div className="h-3 w-2/3 rounded bg-slate-300/70 dark:bg-slate-700 animate-pulse" />
+                              <div className="h-3 w-1/2 rounded bg-slate-300/50 dark:bg-slate-700/70 animate-pulse" />
+                            </div>
+                          )}
+                          {aiLoaderMode === 'mcp-tool' && (
+                            <div className="text-xs flex items-center justify-between p-2.5 rounded border" style={{ backgroundColor: cardBg, borderColor: borderCol }}>
+                              <span>Memanggil <code className="font-mono">stitch-mcp / design-check</code>...</span>
+                              <span className="font-mono text-[10px] font-bold" style={{ color: palette.secondary }}>RUNNING · 140ms</span>
+                            </div>
+                          )}
+                        </div>
+                      )}
+
+                      {uxInteractionState === 'empty' && (
+                        <div className="p-4 border text-center space-y-2" style={{ borderRadius: controlRadius, backgroundColor: mutedBg, borderColor: borderCol }}>
+                          <div className="text-xs font-bold">Belum Ada Dokumen pada Modul Ini</div>
+                          <p className="text-[11px]" style={{ color: textSub }}>
+                            Mulai dengan membuat entri pertama atau mengimpor template standar.
+                          </p>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setUxInteractionState('success');
+                              showToast('Entri pertama berhasil dibuat');
+                            }}
+                            className="px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                            style={{ borderRadius: controlRadius, backgroundColor: palette.primary, color: palette.onPrimary }}
+                          >
+                            + Buat Entri Pertama
+                          </button>
+                        </div>
+                      )}
+
+                      {uxInteractionState === 'error' && (
+                        <div className="p-3.5 border flex flex-wrap items-center justify-between gap-2" style={{ borderRadius: controlRadius, backgroundColor: mutedBg, borderColor: palette.destructive }}>
+                          <div>
+                            <div className="text-xs font-bold" style={{ color: palette.destructive }}>
+                              Gagal Memuat Sinkronisasi Layanan (HTTP 503)
+                            </div>
+                            <p className="text-[11px]" style={{ color: textSub }}>
+                              Koneksi ke gateway utama melebihi batas waktu 5 detik. Data lokal tetap aman.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setUxInteractionState('loading');
+                              showToast('Mencoba ulang koneksi ke gateway...');
+                            }}
+                            className="px-3 py-1.5 text-xs font-semibold cursor-pointer"
+                            style={{ borderRadius: controlRadius, backgroundColor: palette.destructive, color: '#FFFFFF' }}
+                          >
+                            Coba Lagi
+                          </button>
+                        </div>
+                      )}
+
+                      {uxInteractionState === 'success' && (
+                        <div className="p-3.5 border flex flex-wrap items-center justify-between gap-2" style={{ borderRadius: controlRadius, backgroundColor: mutedBg, borderColor: palette.secondary }}>
+                          <div>
+                            <div className="text-xs font-bold" style={{ color: palette.secondary }}>
+                              Sinkronisasi & Verifikasi Desain Selesai (0 Pelanggaran)
+                            </div>
+                            <p className="text-[11px]" style={{ color: textSub }}>
+                              Seluruh 4 state interaksi dan skala tipografi telah lulus pemeriksaan kualitas.
+                            </p>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setUxInteractionState('loading');
+                              showToast('Status direset ke pratinjau Loading');
+                            }}
+                            className="px-3 py-1.5 text-xs font-medium border cursor-pointer"
+                            style={{ borderRadius: controlRadius, borderColor: borderCol }}
+                          >
+                            Uji Ulang
+                          </button>
+                        </div>
+                      )}
+                    </div>
+                  )}
+
+                  {block.type === 'cards' && block.variant !== 'generative-ai-loader' && (
                     <div className="space-y-3">
                       <div>
                         <h4

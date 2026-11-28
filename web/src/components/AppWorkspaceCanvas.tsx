@@ -18,7 +18,8 @@ import {
   Calendar,
   Check,
   Clock,
-  ChevronDown
+  ChevronDown,
+  CheckCircle2
 } from 'lucide-react';
 import { BlueprintPayload, WysiwygBlock } from '../types';
 import { WangunLogo } from './WangunLogo';
@@ -50,9 +51,18 @@ export function AppWorkspaceCanvas({
   onDuplicateBlock,
   onDeleteBlock
 }: AppWorkspaceCanvasProps) {
+  const [activeSidebarNav, setActiveSidebarNav] = useState(0);
   const [activeToolbarTab, setActiveToolbarTab] = useState(0);
   const [activeDateIdx, setActiveDateIdx] = useState(2);
   const [activeWorkspaceFilter, setActiveWorkspaceFilter] = useState('Semua');
+  const [approvedIndices, setApprovedIndices] = useState<number[]>([]);
+  const [tableFilterActive, setTableFilterActive] = useState(false);
+  const [searchQuery, setSearchQuery] = useState('');
+  const [heroPromptText, setHeroPromptText] = useState('');
+  const [formEntryName, setFormEntryName] = useState('Pembaruan Konfigurasi Layanan');
+  const [formUnitName, setFormUnitName] = useState('Divisi Sistem Informasi');
+  const [selectedDocId, setSelectedDocId] = useState('DOC-101');
+  const [canvasFeedback, setCanvasFeedback] = useState<string | null>(null);
 
   const { palette, shape, typography, blocks, brandAssets } = blueprint;
   const isDark = shape.themeMode === 'dark';
@@ -75,11 +85,49 @@ export function AppWorkspaceCanvas({
   const customFavicon = brandAssets?.faviconDataUrl || customLogo;
   const customBanner = brandAssets?.bannerDataUrl;
 
+  const showToast = (msg: string) => {
+    setCanvasFeedback(msg);
+    setTimeout(() => {
+      setCanvasFeedback((prev) => (prev === msg ? null : prev));
+    }, 3000);
+  };
+
   const cycleColSpan = (current: 4 | 6 | 8 | 12): 4 | 6 | 8 | 12 => {
     const order: Array<4 | 6 | 8 | 12> = [4, 6, 8, 12];
     const idx = order.indexOf(current);
     return order[(idx + 1) % order.length];
   };
+
+  const toggleApproveItem = (idx: number, title: string) => {
+    setApprovedIndices((prev) => {
+      const exists = prev.includes(idx);
+      const next = exists ? prev.filter((i) => i !== idx) : [...prev, idx];
+      showToast(exists ? `Status dikembalikan: ${title}` : `Disetujui: ${title}`);
+      return next;
+    });
+  };
+
+  const splitDocs = [
+    {
+      id: 'DOC-101',
+      title: 'Dokumen Spesifikasi Teknis',
+      status: 'Terverifikasi',
+      summary: 'Pratinjau metadata dokumen spesifikasi teknis dan riwayat persetujuan langsung di satu layar.'
+    },
+    {
+      id: 'DOC-102',
+      title: 'Berita Acara Verifikasi',
+      status: 'Disetujui',
+      summary: 'Catatan pemeriksaan kelayakan layanan dan daftar tanda tangan elektronik pejabat terkait.'
+    },
+    {
+      id: 'DOC-103',
+      title: 'Lampiran Konfigurasi SSO',
+      status: 'Aktif',
+      summary: 'Parameter integrasi OpenID Connect (OIDC), endpoint callback, dan kebijakan Zero-Trust 2FA.'
+    }
+  ];
+  const currentDoc = splitDocs.find((d) => d.id === selectedDocId) || splitDocs[0];
 
   return (
     <div
@@ -123,9 +171,20 @@ export function AppWorkspaceCanvas({
             <span className="truncate max-w-[220px]">{blueprint.projectName} — Workspace</span>
           </div>
         </div>
-        <span className="font-mono text-[10px] opacity-75">
-          {brandAssets?.faviconName ? `Favicon: ${brandAssets.faviconName}` : 'Favicon 16×16 Preview'}
-        </span>
+        <div className="flex items-center gap-3">
+          {canvasFeedback && (
+            <span
+              className="inline-flex items-center gap-1 font-semibold px-2 py-0.5 rounded text-[10px]"
+              style={{ backgroundColor: palette.primary, color: palette.onPrimary }}
+            >
+              <CheckCircle2 className="w-3 h-3" />
+              <span>{canvasFeedback}</span>
+            </span>
+          )}
+          <span className="font-mono text-[10px] opacity-75">
+            {brandAssets?.faviconName ? `Favicon: ${brandAssets.faviconName}` : 'Favicon 16×16 Preview'}
+          </span>
+        </div>
       </div>
 
       {blueprint.authSchema.showTopAccentBar && (
@@ -178,26 +237,32 @@ export function AppWorkspaceCanvas({
 
               <nav className="space-y-0.5 text-xs font-medium">
                 {[
-                  { icon: Home, label: 'Ringkasan', active: true },
-                  { icon: FileText, label: 'Dokumen & Data', active: false },
-                  { icon: BarChart3, label: 'Laporan Analitik', active: false },
-                  { icon: Users, label: 'Pengguna & Peran', active: false },
-                  { icon: Settings, label: 'Pengaturan', active: false }
+                  { icon: Home, label: 'Ringkasan' },
+                  { icon: FileText, label: 'Dokumen & Data' },
+                  { icon: BarChart3, label: 'Laporan Analitik' },
+                  { icon: Users, label: 'Pengguna & Peran' },
+                  { icon: Settings, label: 'Pengaturan' }
                 ].map((item, i) => {
                   const Icon = item.icon;
+                  const isActive = activeSidebarNav === i;
                   return (
-                    <div
+                    <button
                       key={i}
-                      className="flex items-center gap-2.5 px-2.5 py-2 transition-colors"
+                      type="button"
+                      onClick={() => {
+                        setActiveSidebarNav(i);
+                        showToast(`Navigasi aktif: ${item.label}`);
+                      }}
+                      className="w-full flex items-center gap-2.5 px-2.5 py-2 transition-colors text-left cursor-pointer"
                       style={{
                         borderRadius: controlRadius,
-                        backgroundColor: item.active ? palette.primary : 'transparent',
-                        color: item.active ? palette.onPrimary : textSub
+                        backgroundColor: isActive ? palette.primary : 'transparent',
+                        color: isActive ? palette.onPrimary : textSub
                       }}
                     >
                       <Icon className="w-3.5 h-3.5 shrink-0" />
                       <span>{item.label}</span>
-                    </div>
+                    </button>
                   );
                 })}
               </nav>
@@ -269,7 +334,7 @@ export function AppWorkspaceCanvas({
                         onUpdateBlock(block.id, { colSpan: cycleColSpan(block.colSpan) })
                       }
                       title="Ubah lebar kolom (4/12, 6/12, 8/12, 12/12)"
-                      className="p-0.5 hover:bg-zinc-700 rounded"
+                      className="p-0.5 hover:bg-zinc-700 rounded cursor-pointer"
                     >
                       <Columns className="w-3 h-3" />
                     </button>
@@ -278,7 +343,7 @@ export function AppWorkspaceCanvas({
                         type="button"
                         onClick={() => onMoveBlock(block.id, -1)}
                         title="Geser ke atas"
-                        className="p-0.5 hover:bg-zinc-700 rounded"
+                        className="p-0.5 hover:bg-zinc-700 rounded cursor-pointer"
                       >
                         <ArrowUp className="w-3 h-3" />
                       </button>
@@ -288,7 +353,7 @@ export function AppWorkspaceCanvas({
                         type="button"
                         onClick={() => onMoveBlock(block.id, 1)}
                         title="Geser ke bawah"
-                        className="p-0.5 hover:bg-zinc-700 rounded"
+                        className="p-0.5 hover:bg-zinc-700 rounded cursor-pointer"
                       >
                         <ArrowDown className="w-3 h-3" />
                       </button>
@@ -297,7 +362,7 @@ export function AppWorkspaceCanvas({
                       type="button"
                       onClick={() => onDuplicateBlock(block.id)}
                       title="Duplikat"
-                      className="p-0.5 hover:bg-zinc-700 rounded"
+                      className="p-0.5 hover:bg-zinc-700 rounded cursor-pointer"
                     >
                       <Copy className="w-3 h-3" />
                     </button>
@@ -305,21 +370,27 @@ export function AppWorkspaceCanvas({
                       type="button"
                       onClick={() => onDeleteBlock(block.id)}
                       title="Hapus"
-                      className="p-0.5 hover:bg-red-600 rounded"
+                      className="p-0.5 hover:bg-red-600 rounded cursor-pointer"
                     >
                       <Trash2 className="w-3 h-3" />
                     </button>
                   </div>
 
-                  {/* ==========================================================
-                   * 1. NAVBAR VARIANTS (Glass Toolbar @deepraj21 / Dropdown @ln-dev7 / Default)
-                   * ========================================================== */}
+                  {/* 1. NAVBAR VARIANTS */}
                   {block.type === 'navbar' && block.variant === 'glass-toolbar' && (
                     <div className="flex flex-wrap items-center justify-between gap-3">
                       <div className="flex items-center gap-2">
-                        <span className="text-xs font-bold">{block.title}</span>
+                        <span
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
+                          }
+                          className="text-xs font-bold outline-none"
+                        >
+                          {block.title}
+                        </span>
                       </div>
-                      {/* 21st.dev @deepraj21 Floating Pill Glass Toolbar */}
                       <div
                         className="inline-flex items-center gap-1 p-1 rounded-full border shadow-sm"
                         style={{
@@ -335,6 +406,7 @@ export function AppWorkspaceCanvas({
                             onClick={(e) => {
                               e.stopPropagation();
                               setActiveToolbarTab(idx);
+                              showToast(`Tab toolbar aktif: ${item}`);
                             }}
                             className="px-3.5 py-1 rounded-full text-xs font-semibold transition-all cursor-pointer"
                             style={{
@@ -349,7 +421,11 @@ export function AppWorkspaceCanvas({
                       </div>
                       <button
                         type="button"
-                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          showToast('Modal Aksi Cepat dibuka');
+                        }}
+                        className="px-3.5 py-1.5 rounded-full text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                         style={{
                           backgroundColor: palette.primary,
                           color: palette.onPrimary
@@ -366,15 +442,25 @@ export function AppWorkspaceCanvas({
                       <div className="flex items-center gap-5">
                         <span className="text-sm font-bold">{block.title}</span>
                         <div className="flex items-center gap-3 text-xs font-medium" style={{ color: textSub }}>
-                          <span className="inline-flex items-center gap-1 font-semibold" style={{ color: palette.primary }}>
-                            <span>Produk & Modul</span>
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          </span>
-                          <span className="inline-flex items-center gap-1">
-                            <span>Alur Kerja</span>
-                            <ChevronDown className="w-3.5 h-3.5" />
-                          </span>
-                          <span>Dokumentasi</span>
+                          {['Produk & Modul', 'Alur Kerja', 'Dokumentasi'].map((menu, mIdx) => (
+                            <button
+                              key={menu}
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setActiveToolbarTab(mIdx);
+                                showToast(`Submenu dipilih: ${menu}`);
+                              }}
+                              className="inline-flex items-center gap-1 cursor-pointer"
+                              style={{
+                                color: activeToolbarTab === mIdx ? palette.primary : textSub,
+                                fontWeight: activeToolbarTab === mIdx ? 700 : 500
+                              }}
+                            >
+                              <span>{menu}</span>
+                              {mIdx < 2 && <ChevronDown className="w-3.5 h-3.5" />}
+                            </button>
+                          ))}
                         </div>
                       </div>
                       <div className="flex items-center gap-2">
@@ -383,7 +469,14 @@ export function AppWorkspaceCanvas({
                           style={{ borderRadius: controlRadius, borderColor: borderCol }}
                         >
                           <Search className="w-3.5 h-3.5" style={{ color: textSub }} />
-                          <span style={{ color: textSub }}>Cari menu...</span>
+                          <input
+                            type="text"
+                            value={searchQuery}
+                            onChange={(e) => setSearchQuery(e.target.value)}
+                            placeholder="Cari menu..."
+                            className="bg-transparent outline-none w-28 text-xs"
+                            style={{ color: textMain }}
+                          />
                         </div>
                       </div>
                     </div>
@@ -441,11 +534,22 @@ export function AppWorkspaceCanvas({
                             }}
                           >
                             <Search className="w-3.5 h-3.5" style={{ color: textSub }} />
-                            <span style={{ color: textSub }}>Cari data...</span>
+                            <input
+                              type="text"
+                              value={searchQuery}
+                              onChange={(e) => setSearchQuery(e.target.value)}
+                              placeholder="Cari data..."
+                              className="bg-transparent outline-none w-28 text-xs"
+                              style={{ color: textMain }}
+                            />
                           </div>
                           <button
                             type="button"
-                            className="p-1.5 border"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              showToast('Panel notifikasi: Tidak ada peringatan baru');
+                            }}
+                            className="p-1.5 border cursor-pointer"
                             style={{ borderRadius: controlRadius, borderColor: borderCol }}
                             aria-label="Notifikasi"
                           >
@@ -453,7 +557,11 @@ export function AppWorkspaceCanvas({
                           </button>
                           <button
                             type="button"
-                            className="px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              showToast('Form entri baru dibuka');
+                            }}
+                            className="px-3 py-1.5 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
                             style={{
                               borderRadius: controlRadius,
                               backgroundColor: palette.primary,
@@ -467,34 +575,59 @@ export function AppWorkspaceCanvas({
                       </div>
                     )}
 
-                  {/* ==========================================================
-                   * 2. HERO VARIANTS (21st.dev @kedhareswer AI Builder / Treasury / Default)
-                   * ========================================================== */}
+                  {/* 2. HERO VARIANTS */}
                   {block.type === 'hero' && block.variant === 'ai-app-builder-hero' && (
                     <div className="space-y-3">
                       <div className="max-w-xl">
-                        <h2 className="text-lg sm:text-xl font-extrabold tracking-tight mb-1">
+                        <h2
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
+                          }
+                          className="text-lg sm:text-xl font-extrabold tracking-tight mb-1 outline-none"
+                        >
                           {block.title}
                         </h2>
-                        <p className="text-xs sm:text-sm" style={{ color: textSub }}>
+                        <p
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            onUpdateBlock(block.id, { subtitle: e.currentTarget.textContent || '' })
+                          }
+                          className="text-xs sm:text-sm outline-none"
+                          style={{ color: textSub }}
+                        >
                           {block.subtitle}
                         </p>
                       </div>
-                      {/* Interactive Prompt Composer Box (@kedhareswer 21st.dev style) */}
                       <div
-                        className="p-3 border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5"
+                        className="p-2.5 border flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-2.5"
                         style={{
                           borderRadius: controlRadius,
                           backgroundColor: mutedBg,
                           borderColor: borderCol
                         }}
                       >
-                        <span className="text-xs font-medium px-1" style={{ color: textSub }}>
-                          Ketik perintah atau instruksi modul yang ingin dijalankan...
-                        </span>
+                        <input
+                          type="text"
+                          value={heroPromptText}
+                          onChange={(e) => setHeroPromptText(e.target.value)}
+                          placeholder="Ketik perintah atau instruksi modul yang ingin dijalankan..."
+                          className="flex-1 bg-transparent text-xs font-medium px-2 py-1 outline-none"
+                          style={{ color: textMain }}
+                        />
                         <button
                           type="button"
-                          className="px-4 py-1.5 text-xs font-semibold shrink-0"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            showToast(
+                              heroPromptText
+                                ? `Menjalankan instruksi: ${heroPromptText}`
+                                : 'Instruksi komposer dijalankan'
+                            );
+                          }}
+                          className="px-4 py-1.5 text-xs font-semibold shrink-0 cursor-pointer"
                           style={{
                             borderRadius: controlRadius,
                             backgroundColor: palette.primary,
@@ -543,7 +676,11 @@ export function AppWorkspaceCanvas({
                         <div className="pt-1 flex items-center gap-2">
                           <button
                             type="button"
-                            className="px-3.5 py-1.5 text-xs font-semibold"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              showToast('Panel Alokasi Anggaran dibuka');
+                            }}
+                            className="px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
                             style={{
                               borderRadius: controlRadius,
                               backgroundColor: palette.primary,
@@ -554,7 +691,11 @@ export function AppWorkspaceCanvas({
                           </button>
                           <button
                             type="button"
-                            className="px-3.5 py-1.5 text-xs font-medium border"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              showToast('Rekapitulasi anggaran diunduh');
+                            }}
+                            className="px-3.5 py-1.5 text-xs font-medium border cursor-pointer"
                             style={{ borderRadius: controlRadius, borderColor: borderCol }}
                           >
                             Unduh Rekap
@@ -597,76 +738,84 @@ export function AppWorkspaceCanvas({
                   {block.type === 'hero' &&
                     block.variant !== 'ai-app-builder-hero' &&
                     block.variant !== 'treasury-fintech-hero' && (
-                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
-                      <div className={`${customBanner ? 'md:col-span-7' : 'md:col-span-8'} space-y-1.5`}>
-                        <h2
-                          contentEditable
-                          suppressContentEditableWarning
-                          onBlur={(e) =>
-                            onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
-                          }
-                          className="text-lg sm:text-xl font-bold tracking-tight outline-none"
-                          style={{
-                            fontFamily: `'${typography.headingFont || 'Plus Jakarta Sans'}', sans-serif`
-                          }}
-                        >
-                          {block.title}
-                        </h2>
-                        <p
-                          contentEditable
-                          suppressContentEditableWarning
-                          onBlur={(e) =>
-                            onUpdateBlock(block.id, { subtitle: e.currentTarget.textContent || '' })
-                          }
-                          className="text-xs sm:text-sm leading-relaxed outline-none"
-                          style={{ color: textSub }}
-                        >
-                          {block.subtitle}
-                        </p>
-                        <div className="pt-2 flex items-center gap-2">
-                          <button
-                            type="button"
-                            className="px-3.5 py-2 text-xs font-semibold"
+                      <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                        <div className={`${customBanner ? 'md:col-span-7' : 'md:col-span-8'} space-y-1.5`}>
+                          <h2
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) =>
+                              onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
+                            }
+                            className="text-lg sm:text-xl font-bold tracking-tight outline-none"
                             style={{
-                              borderRadius: controlRadius,
-                              backgroundColor: palette.primary,
-                              color: palette.onPrimary
+                              fontFamily: `'${typography.headingFont || 'Plus Jakarta Sans'}', sans-serif`
                             }}
                           >
-                            Aksi Utama
-                          </button>
-                          <button
-                            type="button"
-                            className="px-3.5 py-2 text-xs font-medium border"
-                            style={{
-                              borderRadius: controlRadius,
-                              borderColor: borderCol
-                            }}
+                            {block.title}
+                          </h2>
+                          <p
+                            contentEditable
+                            suppressContentEditableWarning
+                            onBlur={(e) =>
+                              onUpdateBlock(block.id, {
+                                subtitle: e.currentTarget.textContent || ''
+                              })
+                            }
+                            className="text-xs sm:text-sm leading-relaxed outline-none"
+                            style={{ color: textSub }}
                           >
-                            Dokumentasi
-                          </button>
-                        </div>
-                      </div>
-                      {customBanner && (
-                        <div className="md:col-span-5">
-                          <div
-                            className="h-32 w-full overflow-hidden border"
-                            style={{ borderRadius: controlRadius, borderColor: borderCol }}
-                          >
-                            <img
-                              src={customBanner}
-                              alt="Banner Hero"
-                              className="w-full h-full object-cover"
-                            />
+                            {block.subtitle}
+                          </p>
+                          <div className="pt-2 flex items-center gap-2">
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                showToast(`Aksi utama dijalankan pada: ${block.title}`);
+                              }}
+                              className="px-3.5 py-2 text-xs font-semibold cursor-pointer"
+                              style={{
+                                borderRadius: controlRadius,
+                                backgroundColor: palette.primary,
+                                color: palette.onPrimary
+                              }}
+                            >
+                              Aksi Utama
+                            </button>
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                showToast('Membuka dokumentasi modul');
+                              }}
+                              className="px-3.5 py-2 text-xs font-medium border cursor-pointer"
+                              style={{
+                                borderRadius: controlRadius,
+                                borderColor: borderCol
+                              }}
+                            >
+                              Dokumentasi
+                            </button>
                           </div>
                         </div>
-                      )}
-                    </div>
-                  )}
+                        {customBanner && (
+                          <div className="md:col-span-5">
+                            <div
+                              className="h-32 w-full overflow-hidden border"
+                              style={{ borderRadius: controlRadius, borderColor: borderCol }}
+                            >
+                              <img
+                                src={customBanner}
+                                alt="Banner Hero"
+                                className="w-full h-full object-cover"
+                              />
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    )}
 
-                  {/* ==========================================================
-                   * 3. KPI VARIANTS (21st.dev @automateflows Glassy Dashboard vs Swiss Hairline)
-                   * ========================================================== */}
+                  {/* 3. KPI VARIANTS */}
                   {block.type === 'kpi' && block.variant === 'glassy-dashboard' && (
                     <div>
                       <div className="flex items-center justify-between mb-3">
@@ -776,9 +925,7 @@ export function AppWorkspaceCanvas({
                     </div>
                   )}
 
-                  {/* ==========================================================
-                   * 4. TABLE & WORKSPACE VARIANTS (@_code_and_chill_ Approval Queue / @adiyashal Workspace / Dense Table)
-                   * ========================================================== */}
+                  {/* 4. TABLE & WORKSPACE VARIANTS */}
                   {block.type === 'table' && block.variant === 'schedule-approval-queue' && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -792,53 +939,66 @@ export function AppWorkspaceCanvas({
                           className="text-[10px] font-semibold px-2.5 py-1 rounded-full"
                           style={{ backgroundColor: mutedBg, color: palette.secondary }}
                         >
-                          2 Menunggu Persetujuan
+                          {2 - approvedIndices.length} Menunggu Persetujuan
                         </span>
                       </div>
                       <div className="space-y-2">
                         {[
                           {
                             title: 'Rilis Pembaruan Modul Layanan Publik',
-                            time: 'Jadwal: Hari ini, 16:00 WIB',
-                            status: 'Awaiting approval'
+                            time: 'Jadwal: Hari ini, 16:00 WIB'
                           },
                           {
                             title: 'Sinkronisasi Data Laporan Bulanan',
-                            time: 'Jadwal: Besok, 09:00 WIB',
-                            status: 'Awaiting approval'
+                            time: 'Jadwal: Besok, 09:00 WIB'
                           }
-                        ].map((item, idx) => (
-                          <div
-                            key={idx}
-                            className="p-3 border flex flex-wrap items-center justify-between gap-2"
-                            style={{
-                              borderRadius: controlRadius,
-                              backgroundColor: mutedBg,
-                              borderColor: borderCol
-                            }}
-                          >
-                            <div>
-                              <div className="text-xs font-bold">{item.title}</div>
-                              <div
-                                className="flex items-center gap-2 text-[11px] mt-0.5"
-                                style={{ color: textSub }}
-                              >
-                                <Clock className="w-3 h-3" />
-                                <span>{item.time}</span>
-                                <span>•</span>
-                                <span className="font-medium text-amber-600">{item.status}</span>
-                              </div>
-                            </div>
-                            <button
-                              type="button"
-                              className="px-3 py-1.5 rounded-md text-xs font-semibold text-white flex items-center gap-1"
-                              style={{ backgroundColor: '#059669' }}
+                        ].map((item, idx) => {
+                          const isApproved = approvedIndices.includes(idx);
+                          return (
+                            <div
+                              key={idx}
+                              className="p-3 border flex flex-wrap items-center justify-between gap-2"
+                              style={{
+                                borderRadius: controlRadius,
+                                backgroundColor: mutedBg,
+                                borderColor: borderCol
+                              }}
                             >
-                              <Check className="w-3.5 h-3.5" />
-                              <span>Approve</span>
-                            </button>
-                          </div>
-                        ))}
+                              <div>
+                                <div className="text-xs font-bold">{item.title}</div>
+                                <div
+                                  className="flex items-center gap-2 text-[11px] mt-0.5"
+                                  style={{ color: textSub }}
+                                >
+                                  <Clock className="w-3 h-3" />
+                                  <span>{item.time}</span>
+                                  <span>•</span>
+                                  <span
+                                    className={`font-medium ${
+                                      isApproved ? 'text-emerald-600' : 'text-amber-600'
+                                    }`}
+                                  >
+                                    {isApproved ? 'Approved' : 'Awaiting approval'}
+                                  </span>
+                                </div>
+                              </div>
+                              <button
+                                type="button"
+                                onClick={(e) => {
+                                  e.stopPropagation();
+                                  toggleApproveItem(idx, item.title);
+                                }}
+                                className="px-3 py-1.5 rounded-md text-xs font-semibold text-white flex items-center gap-1 cursor-pointer transition-colors"
+                                style={{
+                                  backgroundColor: isApproved ? palette.primary : '#059669'
+                                }}
+                              >
+                                <Check className="w-3.5 h-3.5" />
+                                <span>{isApproved ? 'Approved' : 'Approve'}</span>
+                              </button>
+                            </div>
+                          );
+                        })}
                       </div>
                     </div>
                   )}
@@ -881,28 +1041,33 @@ export function AppWorkspaceCanvas({
                           { tag: 'Campaign & Launch', title: 'Peluncuran Portal SSO', prog: 'Berjalan' },
                           { tag: 'Operasional', title: 'Audit Aksesibilitas UI', prog: 'Review' },
                           { tag: 'Laporan', title: 'Rekapitulasi Kinerja Q4', prog: 'Selesai' }
-                        ].map((card, idx) => (
-                          <div
-                            key={idx}
-                            className="p-3 border space-y-1.5"
-                            style={{
-                              borderRadius: controlRadius,
-                              backgroundColor: mutedBg,
-                              borderColor: borderCol
-                            }}
-                          >
-                            <span
-                              className="text-[10px] font-semibold px-2 py-0.5 rounded"
-                              style={{ backgroundColor: cardBg, color: palette.primary }}
+                        ]
+                          .filter(
+                            (c) =>
+                              activeWorkspaceFilter === 'Semua' || c.tag === activeWorkspaceFilter
+                          )
+                          .map((card, idx) => (
+                            <div
+                              key={idx}
+                              className="p-3 border space-y-1.5"
+                              style={{
+                                borderRadius: controlRadius,
+                                backgroundColor: mutedBg,
+                                borderColor: borderCol
+                              }}
                             >
-                              {card.tag}
-                            </span>
-                            <div className="text-xs font-bold">{card.title}</div>
-                            <div className="text-[11px]" style={{ color: textSub }}>
-                              Status: {card.prog}
+                              <span
+                                className="text-[10px] font-semibold px-2 py-0.5 rounded"
+                                style={{ backgroundColor: cardBg, color: palette.primary }}
+                              >
+                                {card.tag}
+                              </span>
+                              <div className="text-xs font-bold">{card.title}</div>
+                              <div className="text-[11px]" style={{ color: textSub }}>
+                                Status: {card.prog}
+                              </div>
                             </div>
-                          </div>
-                        ))}
+                          ))}
                       </div>
                     </div>
                   )}
@@ -930,15 +1095,32 @@ export function AppWorkspaceCanvas({
                           <div className="flex items-center gap-1.5">
                             <button
                               type="button"
-                              className="px-2.5 py-1 text-[11px] font-medium border flex items-center gap-1"
-                              style={{ borderRadius: controlRadius, borderColor: borderCol }}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setTableFilterActive(!tableFilterActive);
+                                showToast(
+                                  !tableFilterActive
+                                    ? 'Filter tabel aktif: Hanya status Aktif & Terverifikasi'
+                                    : 'Filter tabel direset'
+                                );
+                              }}
+                              className="px-2.5 py-1 text-[11px] font-medium border flex items-center gap-1 cursor-pointer"
+                              style={{
+                                borderRadius: controlRadius,
+                                borderColor: tableFilterActive ? palette.primary : borderCol,
+                                backgroundColor: tableFilterActive ? mutedBg : 'transparent'
+                              }}
                             >
                               <Filter className="w-3 h-3" />
-                              <span>Filter</span>
+                              <span>{tableFilterActive ? 'Filter Aktif' : 'Filter'}</span>
                             </button>
                             <button
                               type="button"
-                              className="px-2.5 py-1 text-[11px] font-medium border flex items-center gap-1"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                showToast('Data tabel diekspor ke CSV');
+                              }}
+                              className="px-2.5 py-1 text-[11px] font-medium border flex items-center gap-1 cursor-pointer"
                               style={{ borderRadius: controlRadius, borderColor: borderCol }}
                             >
                               <Download className="w-3 h-3" />
@@ -979,35 +1161,41 @@ export function AppWorkspaceCanvas({
                                   unit: 'Analitik',
                                   status: 'Siap'
                                 }
-                              ].map((row, rIdx) => (
-                                <tr key={rIdx}>
-                                  <td className="py-2 px-3 font-mono text-[11px]">{row.code}</td>
-                                  <td className="py-2 px-3 font-medium">{row.name}</td>
-                                  <td className="py-2 px-3" style={{ color: textSub }}>
-                                    {row.unit}
-                                  </td>
-                                  <td className="py-2 px-3">
-                                    <span
-                                      className="px-2 py-0.5 rounded text-[10px] font-semibold"
-                                      style={{
-                                        backgroundColor: mutedBg,
-                                        color: palette.secondary
-                                      }}
-                                    >
-                                      {row.status}
-                                    </span>
-                                  </td>
-                                </tr>
-                              ))}
+                              ]
+                                .filter((row) => !tableFilterActive || row.status !== 'Siap')
+                                .filter(
+                                  (row) =>
+                                    !searchQuery ||
+                                    row.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
+                                    row.unit.toLowerCase().includes(searchQuery.toLowerCase())
+                                )
+                                .map((row, rIdx) => (
+                                  <tr key={rIdx}>
+                                    <td className="py-2 px-3 font-mono text-[11px]">{row.code}</td>
+                                    <td className="py-2 px-3 font-medium">{row.name}</td>
+                                    <td className="py-2 px-3" style={{ color: textSub }}>
+                                      {row.unit}
+                                    </td>
+                                    <td className="py-2 px-3">
+                                      <span
+                                        className="px-2 py-0.5 rounded text-[10px] font-semibold"
+                                        style={{
+                                          backgroundColor: mutedBg,
+                                          color: palette.secondary
+                                        }}
+                                      >
+                                        {row.status}
+                                      </span>
+                                    </td>
+                                  </tr>
+                                ))}
                             </tbody>
                           </table>
                         </div>
                       </div>
                     )}
 
-                  {/* ==========================================================
-                   * 5. CHART VARIANTS (21st.dev @louisstudios Peak Chart Glowing Line vs Bar Chart)
-                   * ========================================================== */}
+                  {/* 5. CHART VARIANTS */}
                   {block.type === 'chart' && block.variant === 'peak-chart' && (
                     <div>
                       <div className="flex items-center justify-between mb-2">
@@ -1099,9 +1287,7 @@ export function AppWorkspaceCanvas({
                     </div>
                   )}
 
-                  {/* ==========================================================
-                   * 6. FORM VARIANTS (21st.dev @deepraj21 Glass Date Picker vs Split 2-Col Form)
-                   * ========================================================== */}
+                  {/* 6. FORM VARIANTS */}
                   {block.type === 'form' && block.variant === 'glass-date-picker' && (
                     <div className="space-y-3">
                       <div className="flex items-center justify-between">
@@ -1113,7 +1299,6 @@ export function AppWorkspaceCanvas({
                         </div>
                         <Calendar className="w-4 h-4" style={{ color: palette.primary }} />
                       </div>
-                      {/* Gliding Selection Bubble Capsule */}
                       <div
                         className="p-1.5 rounded-2xl border grid grid-cols-5 gap-1"
                         style={{
@@ -1137,6 +1322,7 @@ export function AppWorkspaceCanvas({
                               onClick={(e) => {
                                 e.stopPropagation();
                                 setActiveDateIdx(idx);
+                                showToast(`Tanggal dipilih: ${d.day}, ${d.date} Nov`);
                               }}
                               className="py-2 rounded-xl flex flex-col items-center justify-center transition-all cursor-pointer"
                               style={{
@@ -1173,9 +1359,9 @@ export function AppWorkspaceCanvas({
                           <label className="block text-[11px] font-medium mb-1">Nama Entri</label>
                           <input
                             type="text"
-                            readOnly
-                            value="Pembaruan Konfigurasi Layanan"
-                            className="w-full px-3 py-1.5 text-xs border"
+                            value={formEntryName}
+                            onChange={(e) => setFormEntryName(e.target.value)}
+                            className="w-full px-3 py-1.5 text-xs border outline-none"
                             style={{
                               borderRadius: controlRadius,
                               backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
@@ -1189,9 +1375,9 @@ export function AppWorkspaceCanvas({
                           </label>
                           <input
                             type="text"
-                            readOnly
-                            value="Divisi Sistem Informasi"
-                            className="w-full px-3 py-1.5 text-xs border"
+                            value={formUnitName}
+                            onChange={(e) => setFormUnitName(e.target.value)}
+                            className="w-full px-3 py-1.5 text-xs border outline-none"
                             style={{
                               borderRadius: controlRadius,
                               backgroundColor: isDark ? '#1E293B' : '#F8FAFC',
@@ -1203,14 +1389,24 @@ export function AppWorkspaceCanvas({
                       <div className="mt-3 flex justify-end gap-2">
                         <button
                           type="button"
-                          className="px-3 py-1.5 text-xs font-medium border"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            setFormEntryName('Pembaruan Konfigurasi Layanan');
+                            setFormUnitName('Divisi Sistem Informasi');
+                            showToast('Input formulir direset');
+                          }}
+                          className="px-3 py-1.5 text-xs font-medium border cursor-pointer"
                           style={{ borderRadius: controlRadius, borderColor: borderCol }}
                         >
                           Batal
                         </button>
                         <button
                           type="button"
-                          className="px-3.5 py-1.5 text-xs font-semibold"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            showToast(`Data disimpan: ${formEntryName} (${formUnitName})`);
+                          }}
+                          className="px-3.5 py-1.5 text-xs font-semibold cursor-pointer"
                           style={{
                             borderRadius: controlRadius,
                             backgroundColor: palette.primary,
@@ -1223,6 +1419,7 @@ export function AppWorkspaceCanvas({
                     </div>
                   )}
 
+                  {/* 7. CARDS & SPLIT-PANEL */}
                   {block.type === 'cards' && (
                     <div className="space-y-3">
                       <div>
@@ -1250,9 +1447,21 @@ export function AppWorkspaceCanvas({
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
                         {[
-                          { name: 'Layanan Administrasi', desc: 'Verifikasi dokumen & tanda tangan elektronik', tag: 'Inti' },
-                          { name: 'Integrasi SSO & API', desc: 'Manajemen token akses dan sinkronisasi unit', tag: 'Sistem' },
-                          { name: 'Pusat Pelaporan', desc: 'Ekspor laporan periodik PDF dan spreadsheet', tag: 'Analitik' }
+                          {
+                            name: 'Layanan Administrasi',
+                            desc: 'Verifikasi dokumen & tanda tangan elektronik',
+                            tag: 'Inti'
+                          },
+                          {
+                            name: 'Integrasi SSO & API',
+                            desc: 'Manajemen token akses dan sinkronisasi unit',
+                            tag: 'Sistem'
+                          },
+                          {
+                            name: 'Pusat Pelaporan',
+                            desc: 'Ekspor laporan periodik PDF dan spreadsheet',
+                            tag: 'Analitik'
+                          }
                         ].map((item, idx) => (
                           <div
                             key={idx}
@@ -1275,12 +1484,17 @@ export function AppWorkspaceCanvas({
                                 {item.desc}
                               </p>
                             </div>
-                            <span
-                              className="text-[11px] font-semibold"
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                showToast(`Membuka modul: ${item.name}`);
+                              }}
+                              className="text-left text-[11px] font-semibold cursor-pointer hover:underline"
                               style={{ color: palette.primary }}
                             >
                               Buka Modul →
-                            </span>
+                            </button>
                           </div>
                         ))}
                       </div>
@@ -1314,26 +1528,28 @@ export function AppWorkspaceCanvas({
                       </div>
                       <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
                         <div
-                          className="sm:col-span-5 border divide-y"
+                          className="sm:col-span-5 border divide-y overflow-hidden"
                           style={{ borderRadius: controlRadius, borderColor: borderCol }}
                         >
-                          {[
-                            { id: 'DOC-101', title: 'Dokumen Spesifikasi Teknis', active: true },
-                            { id: 'DOC-102', title: 'Berita Acara Verifikasi', active: false },
-                            { id: 'DOC-103', title: 'Lampiran Konfigurasi SSO', active: false }
-                          ].map((doc) => (
-                            <div
+                          {splitDocs.map((doc) => (
+                            <button
                               key={doc.id}
-                              className="p-2.5 text-xs flex items-center justify-between"
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setSelectedDocId(doc.id);
+                              }}
+                              className="w-full p-2.5 text-xs flex items-center justify-between text-left cursor-pointer transition-colors"
                               style={{
-                                backgroundColor: doc.active ? mutedBg : 'transparent'
+                                backgroundColor:
+                                  selectedDocId === doc.id ? mutedBg : 'transparent'
                               }}
                             >
                               <span className="font-semibold truncate">{doc.title}</span>
-                              <span className="text-[10px] font-mono" style={{ color: textSub }}>
+                              <span className="text-[10px] font-mono ml-2" style={{ color: textSub }}>
                                 {doc.id}
                               </span>
-                            </div>
+                            </button>
                           ))}
                         </div>
                         <div
@@ -1345,16 +1561,18 @@ export function AppWorkspaceCanvas({
                           }}
                         >
                           <div className="flex items-center justify-between">
-                            <span className="text-xs font-bold">Inspeksi: DOC-101</span>
+                            <span className="text-xs font-bold">
+                              Inspeksi: {currentDoc.id} — {currentDoc.title}
+                            </span>
                             <span
                               className="text-[10px] font-semibold px-2 py-0.5 rounded"
                               style={{ backgroundColor: cardBg, color: palette.secondary }}
                             >
-                              Terverifikasi
+                              {currentDoc.status}
                             </span>
                           </div>
                           <p className="text-[11px] leading-relaxed" style={{ color: textSub }}>
-                            Pratinjau metadata dokumen dan riwayat persetujuan langsung di satu layar tanpa berpindah halaman.
+                            {currentDoc.summary}
                           </p>
                         </div>
                       </div>

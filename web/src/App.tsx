@@ -301,7 +301,7 @@ export function App() {
     reader.readAsDataURL(file);
   };
 
-  const clearAssetSlot = (slot: 'logo' | 'favicon' | 'banner') => {
+  const clearAssetSlot = (slot: 'logo' | 'favicon' | 'banner' | 'styleRef') => {
     setBlueprint((prev) => ({
       ...prev,
       brandAssets: {
@@ -314,6 +314,32 @@ export function App() {
           ? { ...prev.authSchema, visualType: 'architectural-vector' }
           : prev.authSchema
     }));
+  };
+
+  const handleResetDefaultBlueprint = () => {
+    setBlueprint((prev) => ({
+      ...prev,
+      projectName: 'Portal Layanan Terpadu',
+      projectSubtitle: 'Workspace operasional dan manajemen data terintegrasi.',
+      appVersion: 'v1.0.0',
+      brandAssets: {
+        logoDataUrl: null,
+        logoName: null,
+        faviconDataUrl: null,
+        faviconName: null,
+        bannerDataUrl: null,
+        bannerName: null,
+        styleRefDataUrl: null,
+        styleRefName: null
+      },
+      styleReferenceUrl: '',
+      blocks: DEFAULT_BLOCKS
+    }));
+    setSaveStatus({
+      loading: false,
+      message: 'Kanvas berhasil direset ke template default',
+      error: null
+    });
   };
 
   // Extract dominant color tokens from an uploaded reference screenshot (Style Replicator)
@@ -805,6 +831,14 @@ export function App() {
             >
               Muat
             </button>
+            <button
+              type="button"
+              onClick={handleResetDefaultBlueprint}
+              title="Reset kanvas ke template default"
+              className="px-2 py-0.5 rounded bg-white hover:bg-zinc-200 border border-zinc-300 text-[10px] font-semibold text-zinc-600 cursor-pointer"
+            >
+              Reset
+            </button>
           </div>
 
           {saveStatus.message && (
@@ -1292,6 +1326,7 @@ export function App() {
                     authSchema: { ...prev.authSchema, ...patch }
                   }))
                 }
+                onSimulateSuccess={() => setActiveCanvasTab('workspace')}
               />
             )}
 
@@ -1443,17 +1478,39 @@ export function App() {
                         </div>
                       </div>
                     </div>
+                    <button
+                      type="button"
+                      onClick={() => clearAssetSlot('styleRef')}
+                      title="Hapus Screenshot Referensi"
+                      className="p-1 text-zinc-400 hover:text-red-600 cursor-pointer shrink-0"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
                   </div>
                 )}
 
-                <div>
+                <div className="flex items-center gap-1.5">
                   <input
                     type="text"
                     value={blueprint.styleReferenceUrl || ''}
                     onChange={(e) => handleParseCssOrTokenInput(e.target.value)}
-                    placeholder="Tempel link 21st.dev atau token CSS (#hex / --radius)..."
-                    className="w-full px-2.5 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-800 outline-none focus:border-zinc-900"
+                    placeholder="Link 21st.dev / token CSS (#hex)..."
+                    className="flex-1 px-2.5 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-800 outline-none focus:border-zinc-900"
                   />
+                  <button
+                    type="button"
+                    onClick={() => {
+                      handleParseCssOrTokenInput(blueprint.styleReferenceUrl || '');
+                      setSaveStatus({
+                        loading: false,
+                        message: 'Referensi style / token CSS diterapkan ke kanvas',
+                        error: null
+                      });
+                    }}
+                    className="px-2.5 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold shrink-0 cursor-pointer"
+                  >
+                    Terapkan
+                  </button>
                 </div>
               </div>
 

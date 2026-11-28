@@ -8,7 +8,9 @@ import {
   ShieldCheck,
   Smartphone,
   Globe,
-  Code2
+  Code2,
+  CheckCircle2,
+  ArrowRight
 } from 'lucide-react';
 import { BlueprintPayload } from '../types';
 import { WangunLogo } from './WangunLogo';
@@ -17,6 +19,7 @@ import { EcosystemFooter } from './EcosystemFooter';
 interface LoginPreviewCanvasProps {
   blueprint: BlueprintPayload;
   onUpdateAuth: (patch: Partial<BlueprintPayload['authSchema']>) => void;
+  onSimulateSuccess?: () => void;
 }
 
 function ArchitecturalIllustration({
@@ -150,11 +153,17 @@ function ArchitecturalIllustration({
   );
 }
 
-export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanvasProps) {
+export function LoginPreviewCanvas({
+  blueprint,
+  onUpdateAuth,
+  onSimulateSuccess
+}: LoginPreviewCanvasProps) {
   const [showPassword, setShowPassword] = useState(false);
   const [usernameValue, setUsernameValue] = useState('nama.pengguna@instansi.go.id');
   const [passwordValue, setPasswordValue] = useState('••••••••••••');
+  const [phoneValue, setPhoneValue] = useState('+62 812-0000-0000');
   const [totpDigits, setTotpDigits] = useState(['4', '8', '2', '9', '1', '5']);
+  const [authFeedback, setAuthFeedback] = useState<string | null>(null);
 
   const { palette, shape, authSchema, typography, selectedLandmark, brandAssets } = blueprint;
   const isDark = shape.themeMode === 'dark';
@@ -197,6 +206,10 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
   const customLogo = brandAssets?.logoDataUrl;
   const customFavicon = brandAssets?.faviconDataUrl || customLogo;
   const customBanner = brandAssets?.bannerDataUrl;
+
+  const triggerAuthSimulation = (methodLabel: string) => {
+    setAuthFeedback(`Simulasi login berhasil melalui ${methodLabel}`);
+  };
 
   return (
     <div
@@ -328,7 +341,7 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                   </p>
                 </div>
 
-                {/* Visual Area: Custom Uploaded Banner, Landmark Photo, Minimal Type, or Vector */}
+                {/* Visual Area */}
                 <div className="my-4 flex items-center justify-center">
                   {(authSchema.visualType === 'custom-banner' || customBanner) && customBanner ? (
                     <div
@@ -384,7 +397,6 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
 
             {/* RIGHT PANEL: Form Login */}
             <div className={`${isSplit ? 'md:col-span-6' : ''} p-8 sm:p-10 flex flex-col justify-center`}>
-              {/* Brand Identity (Custom Uploaded Logo or Default Mark) */}
               <div className="flex items-center gap-3 mb-6">
                 {customLogo ? (
                   <img
@@ -410,7 +422,6 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                 </div>
               </div>
 
-              {/* Greeting */}
               <h2
                 contentEditable
                 suppressContentEditableWarning
@@ -429,11 +440,52 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                 onBlur={(e) =>
                   onUpdateAuth({ greetingSubtitle: e.currentTarget.textContent || '' })
                 }
-                className="text-xs sm:text-[13px] mb-6 outline-none cursor-text"
+                className="text-xs sm:text-[13px] mb-5 outline-none cursor-text"
                 style={{ color: textSub }}
               >
                 {authSchema.greetingSubtitle}
               </p>
+
+              {/* Interactive Auth Simulation Feedback Banner */}
+              {authFeedback && (
+                <div
+                  className="mb-4 p-3 border text-xs flex flex-col gap-2"
+                  style={{
+                    borderRadius: controlRadius,
+                    backgroundColor: mutedBg(isDark, palette.muted),
+                    borderColor: palette.secondary,
+                    color: textMain
+                  }}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 shrink-0" style={{ color: palette.secondary }} />
+                      <span>{authFeedback}</span>
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => setAuthFeedback(null)}
+                      className="text-[11px] underline opacity-75 hover:opacity-100 cursor-pointer"
+                    >
+                      Tutup
+                    </button>
+                  </div>
+                  {onSimulateSuccess && (
+                    <button
+                      type="button"
+                      onClick={onSimulateSuccess}
+                      className="self-start px-2.5 py-1 rounded text-[11px] font-semibold flex items-center gap-1 cursor-pointer"
+                      style={{
+                        backgroundColor: palette.primary,
+                        color: palette.onPrimary
+                      }}
+                    >
+                      <span>Masuk ke Kanvas Aplikasi</span>
+                      <ArrowRight className="w-3 h-3" />
+                    </button>
+                  )}
+                </div>
+              )}
 
               {/* Dynamic Auth Inputs */}
               <div className="space-y-4">
@@ -494,7 +546,7 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                           type="button"
                           onClick={() => setShowPassword(!showPassword)}
                           aria-label="Tampilkan atau sembunyikan password"
-                          className="text-slate-400 hover:text-slate-600"
+                          className="text-slate-400 hover:text-slate-600 cursor-pointer"
                         >
                           {showPassword ? (
                             <EyeOff className="w-4 h-4" />
@@ -526,7 +578,8 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                       <Smartphone className="w-4 h-4 shrink-0" style={{ color: palette.secondary }} />
                       <input
                         type="text"
-                        defaultValue="+62 812-0000-0000"
+                        value={phoneValue}
+                        onChange={(e) => setPhoneValue(e.target.value)}
                         aria-label="Nomor WhatsApp atau Email"
                         className="w-full bg-transparent text-xs sm:text-sm font-medium outline-none"
                         style={{ color: textMain }}
@@ -578,6 +631,13 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                 {/* Primary CTA */}
                 <button
                   type="button"
+                  onClick={() =>
+                    triggerAuthSimulation(
+                      hasOtpChannel && !hasCredential
+                        ? `OTP ke ${phoneValue}`
+                        : `Kredensial (${usernameValue})`
+                    )
+                  }
                   className="w-full py-2.5 px-4 font-semibold text-xs sm:text-sm flex items-center justify-center gap-2 shadow-xs hover:opacity-95 transition-opacity cursor-pointer"
                   style={{
                     borderRadius: controlRadius,
@@ -591,12 +651,16 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
 
                 {hasCredential && (
                   <div className="text-center">
-                    <span
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setAuthFeedback(`Tautan pemulihan kata sandi dikirim ke ${usernameValue}`)
+                      }
                       className="text-xs font-medium cursor-pointer hover:underline"
                       style={{ color: palette.primary || '#1D63DC' }}
                     >
                       Lupa password?
-                    </span>
+                    </button>
                   </div>
                 )}
 
@@ -616,6 +680,7 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                 {hasSso && (
                   <button
                     type="button"
+                    onClick={() => triggerAuthSimulation(authSchema.ssoProviderName)}
                     className="w-full py-2.5 px-4 font-medium text-xs sm:text-sm flex items-center justify-center gap-2.5 border transition-colors hover:bg-slate-50/60 cursor-pointer"
                     style={{
                       borderRadius: controlRadius,
@@ -628,6 +693,7 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                     <span
                       contentEditable
                       suppressContentEditableWarning
+                      onClick={(e) => e.stopPropagation()}
                       onBlur={(e) =>
                         onUpdateAuth({ ssoProviderName: e.currentTarget.textContent || '' })
                       }
@@ -643,7 +709,8 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                     {hasOAuthGoogle && (
                       <button
                         type="button"
-                        className="py-2 px-3 text-xs font-medium border flex items-center justify-center gap-2"
+                        onClick={() => triggerAuthSimulation('Google OAuth 2.0')}
+                        className="py-2 px-3 text-xs font-medium border flex items-center justify-center gap-2 hover:bg-slate-50/60 cursor-pointer"
                         style={{
                           borderRadius: controlRadius,
                           borderColor: borderCol,
@@ -657,7 +724,8 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
                     {hasOAuthGithub && (
                       <button
                         type="button"
-                        className="py-2 px-3 text-xs font-medium border flex items-center justify-center gap-2"
+                        onClick={() => triggerAuthSimulation('GitHub OAuth 2.0')}
+                        className="py-2 px-3 text-xs font-medium border flex items-center justify-center gap-2 hover:bg-slate-50/60 cursor-pointer"
                         style={{
                           borderRadius: controlRadius,
                           borderColor: borderCol,
@@ -687,4 +755,8 @@ export function LoginPreviewCanvas({ blueprint, onUpdateAuth }: LoginPreviewCanv
       />
     </div>
   );
+}
+
+function mutedBg(isDark: boolean, muted?: string) {
+  return isDark ? 'rgba(30, 41, 59, 0.7)' : muted || '#EAF5F6';
 }

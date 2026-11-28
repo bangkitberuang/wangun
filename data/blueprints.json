@@ -1,13 +1,19 @@
 [
   {
     "targetProject": "wangun",
-    "projectName": "JABAR SMART ASN",
+    "projectName": "Portal Layanan Terpadu",
     "stack": "react",
-    "styleName": "Liquid Glass & Clean Enterprise Jabar",
-    "paletteName": "Jabar Smart ASN (Biru Pemprov & Mint Gedung Sate)",
+    "styleName": "Minimalism & Swiss Style",
+    "paletteName": "Civic Blue & Soft Mint (Clean Split Surface)",
     "authScope": "internal",
-    "authPresetName": "Jabar Smart ASN — Split Card SSO (Standar Internal Pemprov)",
-    "updatedAt": "2026-11-27T09:41:06.856Z",
+    "authPresetName": "Internal — Split Panel & Single Sign-On",
+    "savedAssetPaths": {
+      "logo": null,
+      "favicon": null,
+      "banner": null,
+      "styleRef": null
+    },
+    "updatedAt": "2026-11-28T00:23:08.219Z",
     "masterMdPath": "/workspace/wangun/design-system/MASTER.md",
     "tokensCssPath": "/workspace/wangun/design-system/tokens.css",
     "jsonPath": "/workspace/wangun/design-system/ui-blueprint.json"

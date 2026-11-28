@@ -3,7 +3,7 @@ import path from 'node:path';
 
 const SAFE_PROJECT_NAME_RE = /^[a-zA-Z0-9._-]+$/;
 
-const ALLOWED_IMAGE_MIMES = {
+export const ALLOWED_IMAGE_MIMES = {
   'image/png': 'png',
   'image/jpeg': 'jpg',
   'image/jpg': 'jpg',

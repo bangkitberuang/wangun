@@ -1,6 +1,22 @@
 import express from 'express';
 import fs from 'node:fs';
 import path from 'node:path';
+import { ALLOWED_IMAGE_MIMES } from './services/blueprint-service.mjs';
+
+function inferPreviewAsset(dataUrl, slotName, originalName) {
+  if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) {
+    return null;
+  }
+  const match = dataUrl.match(/^data:([a-zA-Z0-9.+/-]+);base64,/);
+  const mime = match ? match[1].toLowerCase() : 'image/png';
+  const ext = ALLOWED_IMAGE_MIMES[mime] || 'png';
+  const filename = `${slotName}.${ext}`;
+  return {
+    filename: originalName || filename,
+    relativePath: `design-system/assets/${filename}`,
+    mime
+  };
+}
 
 export function createApp({ catalogService, blueprintService, karakterJabarDir, webDistDir }) {
   const app = express();
@@ -20,7 +36,7 @@ export function createApp({ catalogService, blueprintService, karakterJabarDir, 
     res.json({
       ok: true,
       service: 'wangun-ui-studio',
-      version: '1.0.0',
+      version: '1.1.0',
       domain: process.env.APP_DOMAIN || 'wangun.bangkit.io',
       counts: catalog.counts
     });
@@ -44,7 +60,7 @@ export function createApp({ catalogService, blueprintService, karakterJabarDir, 
       if (!bp) {
         return res.status(404).json({ error: 'Blueprint belum ditemukan untuk proyek ini.' });
       }
-      return res.json({ blueprint: bp });
+      return res.json({ ok: true, blueprint: bp });
     } catch (err) {
       return res.status(400).json({ error: err.message });
     }
@@ -55,9 +71,10 @@ export function createApp({ catalogService, blueprintService, karakterJabarDir, 
       const payload = req.body || {};
       const brand = payload.brandAssets || {};
       const previewAssets = {
-        logo: brand.logoDataUrl ? { relativePath: 'design-system/assets/logo.png', filename: brand.logoName || 'logo.png' } : null,
-        favicon: brand.faviconDataUrl ? { relativePath: 'design-system/assets/favicon.png', filename: brand.faviconName || 'favicon.png' } : null,
-        banner: brand.bannerDataUrl ? { relativePath: 'design-system/assets/banner.png', filename: brand.bannerName || 'banner.png' } : null
+        logo: inferPreviewAsset(brand.logoDataUrl, 'logo', brand.logoName),
+        favicon: inferPreviewAsset(brand.faviconDataUrl, 'favicon', brand.faviconName),
+        banner: inferPreviewAsset(brand.bannerDataUrl, 'banner', brand.bannerName),
+        styleRef: inferPreviewAsset(brand.styleRefDataUrl, 'style-reference', brand.styleRefName)
       };
       const masterMd = blueprintService.generateMasterMarkdown(payload, previewAssets);
       const tokensCss = blueprintService.generateTokensCss(payload);

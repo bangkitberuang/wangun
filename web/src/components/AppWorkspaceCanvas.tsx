@@ -507,7 +507,96 @@ export function AppWorkspaceCanvas({
                     </div>
                   )}
 
-                  {block.type === 'hero' && block.variant !== 'ai-app-builder-hero' && (
+                  {block.type === 'hero' && block.variant === 'treasury-fintech-hero' && (
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
+                      <div className="md:col-span-7 space-y-2">
+                        <span
+                          className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full"
+                          style={{ backgroundColor: mutedBg, color: palette.primary }}
+                        >
+                          Treasury & Operational Overview (@kedhareswer)
+                        </span>
+                        <h2
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
+                          }
+                          className="text-lg sm:text-xl font-extrabold tracking-tight outline-none"
+                          style={{
+                            fontFamily: `'${typography.headingFont || 'Plus Jakarta Sans'}', sans-serif`
+                          }}
+                        >
+                          {block.title}
+                        </h2>
+                        <p
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            onUpdateBlock(block.id, { subtitle: e.currentTarget.textContent || '' })
+                          }
+                          className="text-xs leading-relaxed outline-none"
+                          style={{ color: textSub }}
+                        >
+                          {block.subtitle}
+                        </p>
+                        <div className="pt-1 flex items-center gap-2">
+                          <button
+                            type="button"
+                            className="px-3.5 py-1.5 text-xs font-semibold"
+                            style={{
+                              borderRadius: controlRadius,
+                              backgroundColor: palette.primary,
+                              color: palette.onPrimary
+                            }}
+                          >
+                            Alokasi Anggaran
+                          </button>
+                          <button
+                            type="button"
+                            className="px-3.5 py-1.5 text-xs font-medium border"
+                            style={{ borderRadius: controlRadius, borderColor: borderCol }}
+                          >
+                            Unduh Rekap
+                          </button>
+                        </div>
+                      </div>
+                      <div
+                        className="md:col-span-5 p-4 border space-y-2"
+                        style={{
+                          borderRadius: controlRadius,
+                          backgroundColor: mutedBg,
+                          borderColor: borderCol
+                        }}
+                      >
+                        <div className="flex items-center justify-between text-[11px]">
+                          <span style={{ color: textSub }}>Realisasi Anggaran Aktif</span>
+                          <span
+                            className="font-bold px-1.5 py-0.5 rounded text-[10px]"
+                            style={{ backgroundColor: cardBg, color: palette.secondary }}
+                          >
+                            Terkendali
+                          </span>
+                        </div>
+                        <div className="text-lg font-extrabold tracking-tight" style={{ color: textMain }}>
+                          Rp 1,42 Miliar
+                        </div>
+                        <div className="w-full h-1.5 rounded-full bg-black/10 overflow-hidden">
+                          <div
+                            className="h-full rounded-full"
+                            style={{ width: '78%', backgroundColor: palette.primary }}
+                          />
+                        </div>
+                        <div className="text-[10px]" style={{ color: textSub }}>
+                          78% terserap dari pagu triwulan berjalan (Data Ilustratif)
+                        </div>
+                      </div>
+                    </div>
+                  )}
+
+                  {block.type === 'hero' &&
+                    block.variant !== 'ai-app-builder-hero' &&
+                    block.variant !== 'treasury-fintech-hero' && (
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-center">
                       <div className={`${customBanner ? 'md:col-span-7' : 'md:col-span-8'} space-y-1.5`}>
                         <h2
@@ -1134,21 +1223,141 @@ export function AppWorkspaceCanvas({
                     </div>
                   )}
 
-                  {(block.type === 'cards' || block.type === 'split-panel') && (
-                    <div>
-                      <h4
-                        contentEditable
-                        suppressContentEditableWarning
-                        onBlur={(e) =>
-                          onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
-                        }
-                        className="text-xs sm:text-sm font-bold mb-1 outline-none"
-                      >
-                        {block.title}
-                      </h4>
-                      <p className="text-xs" style={{ color: textSub }}>
-                        {block.subtitle}
-                      </p>
+                  {block.type === 'cards' && (
+                    <div className="space-y-3">
+                      <div>
+                        <h4
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
+                          }
+                          className="text-xs sm:text-sm font-bold mb-0.5 outline-none"
+                        >
+                          {block.title}
+                        </h4>
+                        <p
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            onUpdateBlock(block.id, { subtitle: e.currentTarget.textContent || '' })
+                          }
+                          className="text-[11px] outline-none"
+                          style={{ color: textSub }}
+                        >
+                          {block.subtitle}
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        {[
+                          { name: 'Layanan Administrasi', desc: 'Verifikasi dokumen & tanda tangan elektronik', tag: 'Inti' },
+                          { name: 'Integrasi SSO & API', desc: 'Manajemen token akses dan sinkronisasi unit', tag: 'Sistem' },
+                          { name: 'Pusat Pelaporan', desc: 'Ekspor laporan periodik PDF dan spreadsheet', tag: 'Analitik' }
+                        ].map((item, idx) => (
+                          <div
+                            key={idx}
+                            className="p-3 border flex flex-col justify-between gap-2"
+                            style={{
+                              borderRadius: controlRadius,
+                              backgroundColor: mutedBg,
+                              borderColor: borderCol
+                            }}
+                          >
+                            <div>
+                              <span
+                                className="inline-block text-[10px] font-semibold px-2 py-0.5 rounded mb-1.5"
+                                style={{ backgroundColor: cardBg, color: palette.primary }}
+                              >
+                                {item.tag}
+                              </span>
+                              <div className="text-xs font-bold">{item.name}</div>
+                              <p className="text-[11px] mt-0.5 leading-snug" style={{ color: textSub }}>
+                                {item.desc}
+                              </p>
+                            </div>
+                            <span
+                              className="text-[11px] font-semibold"
+                              style={{ color: palette.primary }}
+                            >
+                              Buka Modul →
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+
+                  {block.type === 'split-panel' && (
+                    <div className="space-y-3">
+                      <div>
+                        <h4
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            onUpdateBlock(block.id, { title: e.currentTarget.textContent || '' })
+                          }
+                          className="text-xs sm:text-sm font-bold mb-0.5 outline-none"
+                        >
+                          {block.title}
+                        </h4>
+                        <p
+                          contentEditable
+                          suppressContentEditableWarning
+                          onBlur={(e) =>
+                            onUpdateBlock(block.id, { subtitle: e.currentTarget.textContent || '' })
+                          }
+                          className="text-[11px] outline-none"
+                          style={{ color: textSub }}
+                        >
+                          {block.subtitle}
+                        </p>
+                      </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div
+                          className="sm:col-span-5 border divide-y"
+                          style={{ borderRadius: controlRadius, borderColor: borderCol }}
+                        >
+                          {[
+                            { id: 'DOC-101', title: 'Dokumen Spesifikasi Teknis', active: true },
+                            { id: 'DOC-102', title: 'Berita Acara Verifikasi', active: false },
+                            { id: 'DOC-103', title: 'Lampiran Konfigurasi SSO', active: false }
+                          ].map((doc) => (
+                            <div
+                              key={doc.id}
+                              className="p-2.5 text-xs flex items-center justify-between"
+                              style={{
+                                backgroundColor: doc.active ? mutedBg : 'transparent'
+                              }}
+                            >
+                              <span className="font-semibold truncate">{doc.title}</span>
+                              <span className="text-[10px] font-mono" style={{ color: textSub }}>
+                                {doc.id}
+                              </span>
+                            </div>
+                          ))}
+                        </div>
+                        <div
+                          className="sm:col-span-7 p-3.5 border space-y-2"
+                          style={{
+                            borderRadius: controlRadius,
+                            backgroundColor: mutedBg,
+                            borderColor: borderCol
+                          }}
+                        >
+                          <div className="flex items-center justify-between">
+                            <span className="text-xs font-bold">Inspeksi: DOC-101</span>
+                            <span
+                              className="text-[10px] font-semibold px-2 py-0.5 rounded"
+                              style={{ backgroundColor: cardBg, color: palette.secondary }}
+                            >
+                              Terverifikasi
+                            </span>
+                          </div>
+                          <p className="text-[11px] leading-relaxed" style={{ color: textSub }}>
+                            Pratinjau metadata dokumen dan riwayat persetujuan langsung di satu layar tanpa berpindah halaman.
+                          </p>
+                        </div>
+                      </div>
                     </div>
                   )}
                 </div>

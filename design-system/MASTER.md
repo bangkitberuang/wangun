@@ -1,96 +1,81 @@
-# MASTER DESIGN CONTRACT — JABAR SMART ASN
+# MASTER DESIGN CONTRACT — Portal Layanan Terpadu
 
-> **DOKUMEN KONTRAK DESAIN WAJIB (Dihasilkan oleh WANGUN — NALAR UI Studio)**
-> Setiap AI Agent (`Antigravity`, `Claude Code`, `Codex`, `Gemini CLI`) yang membangun atau memodifikasi proyek ini **WAJIB** mematuhi seluruh spesifikasi warna, tipografi, bentuk komponen, skema login, dan susunan blok WYSIWYG di bawah ini tanpa improvisasi liar.
+> **Kontrak Desain WANGUN**
+> Seluruh spesifikasi aset brand (logo, favicon, banner), warna, tipografi, bentuk komponen, skema login, dan susunan blok WYSIWYG di bawah ini mengikat implementasi UI aplikasi.
 
-- **Target Direktori Proyek:** `/workspace/wangun`
-- **Nama Aplikasi:** **JABAR SMART ASN**
-- **Subjudul / Deskripsi:** Satu akun terintegrasi untuk kemudahan layanan kepegawaian Pemerintah Provinsi Jawa Barat.
-- **Technology Stack Utama:** `react`
-- **Mode Tema Default:** `light` (Mendukung Light & Dark Mode)
+- **Direktori Proyek:** `/workspace/wangun`
+- **Nama Aplikasi:** **Portal Layanan Terpadu**
+- **Deskripsi:** Workspace operasional dan manajemen data terintegrasi.
+- **Technology Stack:** `react`
+- **Tema Default:** `light`
 
 ---
 
-## 1. Pustaka Standar NALAR yang Dipilih (5 dari 17 Pustaka Resmi)
+## 1. Aset Identitas Brand (Logo, Favicon & Banner)
+- **Logo Aplikasi:** Menggunakan mark geometris default (belum ada file logo kustom diunggah)
+- **Favicon (`16x16` / `32x32` / `64x64`):** Menggunakan favicon SVG default (belum ada file favicon kustom diunggah)
+- **Banner / Hero Visual:** Ilustrasi Vektor Arsitektural Sistem
+- **Referensi Replikasi Style (21st.dev / Screenshot):** Menggunakan preset komponen langsung di kanvas WANGUN
+
+---
+
+## 2. Pustaka UI yang Digunakan (4 Pustaka)
 - `lucide-icons`
 - `radix-ui`
-- `react-bits`
-- `tambo-ai`
 - `chakra-ui`
+- `react-bits`
 
 ---
 
-## 2. Karakter Gaya Visual & Dimensi Bentuk (Shape & Surface)
-- **Gaya UI Utama:** **Liquid Glass & Clean Enterprise Jabar** (`liquid-glass-enterprise`)
-- **Kata Kunci Gaya:** Clean translucent surface, subtle Megamendung batik, sharp hierarchy, accessible contrast
-- **Kelengkungan Sudut Kartu (`--radius-card`):** `18px`
-- **Kelengkungan Tombol/Input (`--radius-control`):** `12px`
-- **Efek Translusen / Liquid Glass Blur:** `backdrop-filter: blur(14px)` dengan opasitas permukaan `92%`
-- **Kepadatan Informasi (Content Density):** `comfortable`
-- **Ornamen Khas Jawa Barat:**
-  - Motif Latar Megamendung Halus: **AKTIF (Wajib ditampilkan halus di latar halaman/auth)**
-  - Garis Aksen Atas 3 Warna Jabar (Biru `#0284C7` – Kuning `#F59E0B` – Hijau `#059669`): **AKTIF**
-  - Landmark Jawa Barat Pilihan: `20-jabar-gedung-sate-depan-siang.jpg`
+## 3. Karakter Gaya & Dimensi Bentuk
+- **Gaya UI:** **Minimalism & Swiss Style** (`minimalism-and-swiss-style`)
+- **Radius Kartu (`--radius-card`):** `16px`
+- **Radius Kontrol/Input (`--radius-control`):** `10px`
+- **Backdrop Blur (`--glass-blur`):** `12px`
+- **Kepadatan Layout:** `comfortable`
 
 ---
 
-## 3. Palet Warna Terkunci (`Jabar Smart ASN (Biru Pemprov & Mint Gedung Sate)`)
-| Peran Token | Kode Hex | Variabel CSS |
+## 4. Token Warna (`Civic Blue & Soft Mint (Clean Split Surface)`)
+| Peran Token | Hex | Variabel CSS |
 | :--- | :--- | :--- |
-| **Primary (Tombol & Aksi Utama)** | `#1D63DC` | `var(--color-primary)` |
-| **On Primary (Teks di atas Primary)** | `#FFFFFF` | `var(--color-on-primary)` |
-| **Secondary (Aksen Pendukung)** | `#059669` | `var(--color-secondary)` |
-| **Accent (Sorotan / Badge)** | `#F59E0B` | `var(--color-accent)` |
-| **Background (Latar Halaman)** | `#F4F9FB` | `var(--color-background)` |
-| **Foreground (Teks Utama)** | `#0F172A` | `var(--color-foreground)` |
-| **Card Surface (Permukaan Kartu)** | `#FFFFFF` | `var(--color-card)` |
-| **Muted Surface (Panel Kiri / Sekunder)** | `#E8F6F8` | `var(--color-muted)` |
-| **Border (Garis Tepi)** | `#DCE6F2` | `var(--color-border)` |
-| **Destructive (Bahaya / Hapus)** | `#DC2626` | `var(--color-destructive)` |
+| **Primary** | `#1D63DC` | `var(--color-primary)` |
+| **Secondary** | `#0D9488` | `var(--color-secondary)` |
+| **Accent** | `#EAB308` | `var(--color-accent)` |
+| **Background** | `#F4F7FA` | `var(--color-background)` |
+| **Foreground** | `#0F172A` | `var(--color-foreground)` |
+| **Card Surface** | `#FFFFFF` | `var(--color-card)` |
+| **Muted Surface** | `#EAF5F6` | `var(--color-muted)` |
+| **Border** | `#E2E8F0` | `var(--color-border)` |
 
 ---
 
-## 4. Tipografi (`Modern Professional (Plus Jakarta Sans + Inter)`)
+## 5. Tipografi (`Plus Jakarta Sans + Inter`)
 - **Heading Font:** `Plus Jakarta Sans`
 - **Body Font:** `Inter`
-- **Google Fonts URL:** `https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap`
 
 ---
 
-## 5. Kontrak Skema Login & Autentikasi (Auth Gate Blueprint)
-- **Kategori Akses:** **INTERNAL (Wajib SSO Terpadu)**
-- **Preset Skema Login:** **Jabar Smart ASN — Split Card SSO (Standar Internal Pemprov)** (`jabar-smart-asn-sso`)
-- **Sapaan Login:** `Wilujeng Sumping!` — *"Silakan masuk untuk mengakses akun Anda"*
-- **Panel Hero Kiri:**
-  - Badge Instansi: `Pemerintah Provinsi Jawa Barat`
-  - Judul Sistem: `Sistem Informasi Manajemen ASN`
-  - Subjudul Sistem: `Satu akun terintegrasi untuk kemudahan layanan kepegawaian Pemerintah Provinsi Jawa Barat.`
-  - Ilustrasi Utama: `Ilustrasi Gedung Sate & ASN (/assets/gedung-sate-asn.png)`
-- **Metode Autentikasi yang Diaktifkan:**
-  - [x] **Username / NIP + Kata Sandi Instansi** (`nip_password`)
-  - [x] **SSO Terpadu Pemprov Jabar (Login dengan Smart Jabar)** (`sso_smart_jabar`)
-- **Label Tombol SSO / Provider Sekunder:** `Login dengan Smart Jabar`
-
+## 6. Skema Login & Autentikasi
+- **Kategori Akses:** **Internal (Wajib SSO)**
+- **Tata Letak Login:** `split-card` (Internal — Split Panel & Single Sign-On)
+- **Judul Sapaan:** `Selamat Datang` — *"Masuk menggunakan akun Anda untuk mengakses layanan"*
+- **Judul Panel Informasi:** `Portal Kerja & Operasional Terpadu`
+- **Metode Login Aktif:**
+  - [x] **Username / Email + Kata Sandi** (`credentials`)
+  - [x] **Single Sign-On Terpadu (OIDC / SAML / Portal SSO)** (`sso_primary`)
+- **Label Tombol SSO / Provider:** `Masuk dengan SSO Terpadu`
 
 ---
 
-## 6. Susunan Blok Tata Letak WYSIWYG (Urutan & Komposisi Halaman)
-Berikut urutan blok komponen yang telah disusun secara WYSIWYG oleh pengguna dan **wajib** diimplementasikan sesuai urutan & lebar kolomnya (Grid 12 Kolom):
-
-1. **[NAVBAR] Header & Navigasi Cepat Aplikasi** — Lebar: `12/12 kolom` · Varian: `liquid-glass-topbar`
-   - Deskripsi/Konten: Pencarian global, status SSO aktif, dan aksi cepat pengguna
-2. **[HERO] Pusat Kendali Layanan Terintegrasi** — Lebar: `12/12 kolom` · Varian: `jabar-split-banner`
-   - Deskripsi/Konten: Antarmuka bersih bebas AI-slop dengan hirarki visual tegas, palet warna terkunci, dan aset resmi Jawa Barat.
-3. **[KPI] Ringkasan Indikator Utama (Bento KPI)** — Lebar: `12/12 kolom` · Varian: `bento-3col`
-   - Deskripsi/Konten: Kartu metrik prioritas dengan kepadatan terukur
-4. **[TABLE] Tabel Data & Antrean Verifikasi** — Lebar: `8/12 kolom` · Varian: `enterprise-dense-table`
-   - Deskripsi/Konten: Dilengkapi filter instan, pencarian kolom, dan ekspor dokumen
-5. **[CHART] Tren Kinerja & Distribusi Bulanan** — Lebar: `4/12 kolom` · Varian: `Bar & Area Chart`
-   - Deskripsi/Konten: Visualisasi data aksesibel dengan label langsung
-6. **[FORM] Panel Input & Pengajuan Cepat** — Lebar: `12/12 kolom` · Varian: `split-2col-form`
-   - Deskripsi/Konten: Form dengan label eksplisit, validasi inline, dan aksi utama tunggal
+## 7. Struktur Tata Letak WYSIWYG & Varian Komponen 21st.dev (Grid 12 Kolom)
+1. **[NAVBAR] Glass Toolbar Navigasi** (`12/12 kolom` · Varian Komponen: `glass-toolbar` · Ref: https://21st.dev/@deepraj21/components/glass-toolbar) — Toolbar kapsul pil interaktif (@deepraj21 · 21st.dev)
+2. **[KPI] Ringkasan Operasional** (`12/12 kolom` · Varian Komponen: `default`) — Metrik utama dalam satu permukaan terpadu
+3. **[TABLE] Antrean Persetujuan & Jadwal** (`8/12 kolom` · Varian Komponen: `schedule-approval-queue`) — Moderasi publikasi dengan tombol Approve (@_code_and_chill_)
+4. **[CHART] Peak Chart (Tren Mingguan)** (`4/12 kolom` · Varian Komponen: `peak-chart` · Ref: https://21st.dev/@louisstudios/components/peak-chart) — Kurva line chart bercahaya (@louisstudios · 21st.dev)
+5. **[FORM] Glass Date Picker & Jadwal** (`12/12 kolom` · Varian Komponen: `glass-date-picker` · Ref: https://21st.dev/@deepraj21/components/glass-date-picker) — Kapsul pemilih tanggal interaktif (@deepraj21 · 21st.dev)
 
 ---
 
-## 7. Standar Wajib Footer & Identitas Ekosistem
-- Setiap layar (termasuk halaman Login dan Dashboard utama) **WAJIB** menampilkan footer bawah dengan versi aplikasi, atribusi instansi/proyek, serta pill badge **`[BANGKIT] Beruang Ecosystem`** sesuai `SOP-03` dan `/workspace/galur/src/components/common/EcosystemFooter.tsx`.
+## 8. Standar Footer Ekosistem
+- Menyertakan footer aplikasi dengan versi dan badge **`[BANGKIT] Beruang Ecosystem`**.

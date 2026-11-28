@@ -238,6 +238,21 @@ export function App() {
   }, []);
 
   useEffect(() => {
+    const url = blueprint.typography?.googleFontsUrl;
+    if (!url) return;
+    let linkEl = document.getElementById('wangun-dynamic-google-font') as HTMLLinkElement | null;
+    if (!linkEl) {
+      linkEl = document.createElement('link');
+      linkEl.id = 'wangun-dynamic-google-font';
+      linkEl.rel = 'stylesheet';
+      document.head.appendChild(linkEl);
+    }
+    if (linkEl.href !== url) {
+      linkEl.href = url;
+    }
+  }, [blueprint.typography?.googleFontsUrl]);
+
+  useEffect(() => {
     fetch('/api/blueprints/preview', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -405,31 +420,32 @@ export function App() {
     reader.readAsDataURL(file);
   };
 
-  const apply21DevComponent = (comp: Component21DevItem) => {
+  const apply21DevComponent = (comp: Component21DevItem, forceAdd = false) => {
     setBlueprint((prev) => {
-      // Check if an existing block of the same blockType is selected or exists
-      const existingIdx = prev.blocks.findIndex(
-        (b) => b.id === selectedBlockId && b.type === comp.blockType
-      );
-      const fallbackIdx = prev.blocks.findIndex((b) => b.type === comp.blockType);
-      const targetIdx = existingIdx >= 0 ? existingIdx : fallbackIdx;
+      if (!forceAdd) {
+        const existingIdx = prev.blocks.findIndex(
+          (b) => b.id === selectedBlockId && b.type === comp.blockType
+        );
+        const fallbackIdx = prev.blocks.findIndex((b) => b.type === comp.blockType);
+        const targetIdx = existingIdx >= 0 ? existingIdx : fallbackIdx;
 
-      if (targetIdx >= 0) {
-        const updated = [...prev.blocks];
-        updated[targetIdx] = {
-          ...updated[targetIdx],
-          title: `${comp.name} (${comp.author})`,
-          subtitle: comp.description,
-          variant: comp.variant,
-          colSpan: comp.colSpan,
-          sourceUrl: comp.url
-        };
-        setSelectedBlockId(updated[targetIdx].id);
-        return {
-          ...prev,
-          styleReferenceUrl: comp.url,
-          blocks: updated
-        };
+        if (targetIdx >= 0) {
+          const updated = [...prev.blocks];
+          updated[targetIdx] = {
+            ...updated[targetIdx],
+            title: `${comp.name} (${comp.author})`,
+            subtitle: comp.description,
+            variant: comp.variant,
+            colSpan: comp.colSpan,
+            sourceUrl: comp.url
+          };
+          setSelectedBlockId(updated[targetIdx].id);
+          return {
+            ...prev,
+            styleReferenceUrl: comp.url,
+            blocks: updated
+          };
+        }
       }
 
       const newBlock: WysiwygBlock = {
@@ -450,6 +466,72 @@ export function App() {
       };
     });
     setActiveCanvasTab('workspace');
+  };
+
+  const handleLoadProjectBlueprint = async (projectName?: string) => {
+    const slug = (projectName ?? blueprint.targetProject).trim();
+    if (!slug) return;
+    setSaveStatus({ loading: true, message: null, error: null });
+    try {
+      const res = await fetch(`/api/blueprints/${encodeURIComponent(slug)}`);
+      const data = await res.json();
+      if (!res.ok || !data?.blueprint) {
+        throw new Error(data?.error || `Belum ada blueprint tersimpan di /workspace/${slug}`);
+      }
+      setBlueprint((prev) => ({
+        ...prev,
+        ...data.blueprint,
+        brandAssets: {
+          ...prev.brandAssets,
+          ...(data.blueprint.brandAssets || {})
+        }
+      }));
+      setSaveStatus({
+        loading: false,
+        message: `Blueprint /workspace/${slug} berhasil dimuat`,
+        error: null
+      });
+    } catch (err: any) {
+      setSaveStatus({
+        loading: false,
+        message: null,
+        error: err.message || 'Gagal memuat blueprint proyek.'
+      });
+    }
+  };
+
+  const handleParseCssOrTokenInput = (rawInput: string) => {
+    setBlueprint((prev) => {
+      const hexMatches = rawInput.match(/#[0-9a-fA-F]{6}\b/g) || [];
+      const radiusMatch = rawInput.match(/--radius[-a-z]*\s*:\s*(\d+)px/i);
+      const nextPalette = { ...prev.palette };
+      if (hexMatches.length >= 1) nextPalette.primary = hexMatches[0].toUpperCase();
+      if (hexMatches.length >= 2) nextPalette.secondary = hexMatches[1].toUpperCase();
+      if (hexMatches.length >= 3) nextPalette.accent = hexMatches[2].toUpperCase();
+      if (hexMatches.length >= 4) nextPalette.background = hexMatches[3].toUpperCase();
+      if (hexMatches.length >= 1) {
+        nextPalette.id = 'custom-token-import';
+        nextPalette.productType = 'Token CSS / 21st.dev Imported';
+      }
+      return {
+        ...prev,
+        styleReferenceUrl: rawInput,
+        palette: nextPalette,
+        shape: radiusMatch
+          ? { ...prev.shape, borderRadius: Math.min(28, Math.max(0, Number(radiusMatch[1]))) }
+          : prev.shape
+      };
+    });
+  };
+
+  const downloadTextFile = (filename: string, content: string) => {
+    const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = filename;
+    a.click();
+    URL.revokeObjectURL(url);
   };
 
   const filteredComponents21 = useMemo(() => {
@@ -663,6 +745,12 @@ export function App() {
         message: `Tersimpan ke /workspace/${data.targetProject}/design-system/MASTER.md`,
         error: null
       });
+      fetch('/api/workspaces')
+        .then((r) => r.json())
+        .then((wsData) => {
+          if (wsData?.workspaces) setWorkspaces(wsData.workspaces);
+        })
+        .catch(() => {});
     } catch (err: any) {
       setSaveStatus({
         loading: false,
@@ -709,6 +797,14 @@ export function App() {
                 <option key={ws.name} value={ws.name} />
               ))}
             </datalist>
+            <button
+              type="button"
+              onClick={() => handleLoadProjectBlueprint()}
+              title="Muat blueprint proyek jika sudah pernah disimpan"
+              className="ml-1 px-2 py-0.5 rounded bg-white hover:bg-zinc-200 border border-zinc-300 text-[10px] font-semibold text-zinc-700 cursor-pointer"
+            >
+              Muat
+            </button>
           </div>
 
           {saveStatus.message && (
@@ -1165,7 +1261,9 @@ export function App() {
                 { type: 'kpi', label: '+ Ringkasan KPI' },
                 { type: 'table', label: '+ Tabel Data' },
                 { type: 'chart', label: '+ Grafik' },
-                { type: 'form', label: '+ Formulir' }
+                { type: 'form', label: '+ Formulir' },
+                { type: 'cards', label: '+ Grid Modul' },
+                { type: 'split-panel', label: '+ Panel Detail' }
               ].map((btn) => (
                 <button
                   key={btn.type}
@@ -1223,18 +1321,34 @@ export function App() {
                       </code>
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      navigator.clipboard.writeText(contractPreview.masterMd);
-                      setCopiedContract(true);
-                      setTimeout(() => setCopiedContract(false), 2000);
-                    }}
-                    className="px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
-                  >
-                    <Copy className="w-3.5 h-3.5" />
-                    <span>{copiedContract ? 'Tersalin' : 'Salin MASTER.md'}</span>
-                  </button>
+                  <div className="flex items-center gap-1.5">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard.writeText(contractPreview.masterMd);
+                        setCopiedContract(true);
+                        setTimeout(() => setCopiedContract(false), 2000);
+                      }}
+                      className="px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-xs font-semibold flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Copy className="w-3.5 h-3.5" />
+                      <span>{copiedContract ? 'Tersalin' : 'Salin MASTER.md'}</span>
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadTextFile('MASTER.md', contractPreview.masterMd)}
+                      className="px-3 py-1.5 rounded-md bg-zinc-900 hover:bg-zinc-800 text-white text-xs font-semibold cursor-pointer"
+                    >
+                      Unduh MASTER.md
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => downloadTextFile('tokens.css', contractPreview.tokensCss)}
+                      className="px-3 py-1.5 rounded-md bg-zinc-100 hover:bg-zinc-200 border border-zinc-200 text-xs font-semibold cursor-pointer"
+                    >
+                      Unduh tokens.css
+                    </button>
+                  </div>
                 </div>
 
                 <div className="space-y-2">
@@ -1336,13 +1450,8 @@ export function App() {
                   <input
                     type="text"
                     value={blueprint.styleReferenceUrl || ''}
-                    onChange={(e) =>
-                      setBlueprint((prev) => ({
-                        ...prev,
-                        styleReferenceUrl: e.target.value
-                      }))
-                    }
-                    placeholder="Atau tempel link komponen 21st.dev..."
+                    onChange={(e) => handleParseCssOrTokenInput(e.target.value)}
+                    placeholder="Tempel link 21st.dev atau token CSS (#hex / --radius)..."
                     className="w-full px-2.5 py-1.5 rounded-md bg-zinc-50 border border-zinc-200 text-xs text-zinc-800 outline-none focus:border-zinc-900"
                   />
                 </div>
@@ -1387,7 +1496,9 @@ export function App() {
                 {/* Selectable 21st.dev Component Cards */}
                 <div className="space-y-1.5 max-h-[430px] overflow-y-auto pr-1">
                   {filteredComponents21.map((comp) => {
-                    const isUsed = blueprint.blocks.some((b) => b.variant === comp.variant);
+                    const isUsed = blueprint.blocks.some(
+                      (b) => b.type === comp.blockType && b.variant === comp.variant
+                    );
                     return (
                       <div
                         key={comp.id}
@@ -1406,27 +1517,34 @@ export function App() {
                               {comp.author} · {comp.category}
                             </div>
                           </div>
-                          <button
-                            type="button"
-                            onClick={() => apply21DevComponent(comp)}
-                            className={`px-2 py-1 rounded text-[10px] font-semibold shrink-0 flex items-center gap-1 cursor-pointer ${
-                              isUsed
-                                ? 'bg-zinc-900 text-white'
-                                : 'bg-zinc-100 hover:bg-zinc-900 hover:text-white text-zinc-800'
-                            }`}
-                          >
-                            {isUsed ? (
-                              <>
-                                <Check className="w-3 h-3" />
-                                <span>Aktif</span>
-                              </>
-                            ) : (
-                              <>
-                                <Plus className="w-3 h-3" />
-                                <span>Pakai</span>
-                              </>
-                            )}
-                          </button>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => apply21DevComponent(comp, false)}
+                              className={`px-2 py-1 rounded text-[10px] font-semibold flex items-center gap-1 cursor-pointer ${
+                                isUsed
+                                  ? 'bg-zinc-900 text-white'
+                                  : 'bg-zinc-100 hover:bg-zinc-900 hover:text-white text-zinc-800'
+                              }`}
+                            >
+                              {isUsed ? (
+                                <>
+                                  <Check className="w-3 h-3" />
+                                  <span>Aktif</span>
+                                </>
+                              ) : (
+                                <span>Terapkan</span>
+                              )}
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => apply21DevComponent(comp, true)}
+                              title="Tambahkan sebagai blok baru di kanvas"
+                              className="px-1.5 py-1 rounded text-[10px] font-semibold bg-zinc-100 hover:bg-zinc-200 text-zinc-700 cursor-pointer"
+                            >
+                              + Blok
+                            </button>
+                          </div>
                         </div>
                         <p className="text-[11px] text-zinc-600 leading-snug">
                           {comp.description}
